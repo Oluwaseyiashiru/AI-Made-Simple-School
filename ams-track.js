@@ -10,11 +10,14 @@
  *      InitiateCheckout   any Paystack link clicked
  *      Contact            any WhatsApp link clicked
  *      PaystackReturn     thank-you page reached (custom event; a signal, NOT a confirmed sale)
+ *      Day1Start          free Day 1 video played (sprint-day1.html, once per page load)
+ * 4. Sends the same events to Google Analytics (GA_ID below), on the live site only.
  *
  * To switch the Pixel on: paste your Pixel ID between the quotes below and push.
  */
 (function () {
   var PIXEL_ID = ''; // e.g. '123456789012345' from Meta Events Manager
+  var GA_ID = 'G-4EHV6DE2MG';
 
   var KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'];
   var STORE = 'ams-utm';
@@ -63,8 +66,21 @@
     } catch (e) {}
   }
 
+  /* ── Google Analytics (live site only, so local tests are never counted) ── */
+  if (/^(www\.)?aimadesimpleschool\.com$/.test(location.hostname)) {
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag('js', new Date());
+    window.gtag('config', GA_ID, { allow_google_signals: false, allow_ad_personalization_signals: false });
+    var ga = document.createElement('script');
+    ga.async = true;
+    ga.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+    document.head.appendChild(ga);
+  }
+
   /* ── Meta Pixel (only when configured) ── */
   function track(name, data, custom) {
+    if (window.gtag) window.gtag('event', name, data || {});
     if (typeof window.fbq !== 'function') return;
     try { window.fbq(custom ? 'trackCustom' : 'track', name, data || {}); } catch (e) {}
   }
@@ -89,6 +105,9 @@
       if (a.href.indexOf('wa.me/') > -1) { tagWhatsApp(a); track('Contact', { ref: window.AMS_REF || 'direct' }); }
       if (a.href.indexOf('paystack.shop/') > -1) track('InitiateCheckout', { content_name: a.dataset.programme || a.href.split('/').pop(), currency: 'NGN' });
     }, true);
+
+    var day1 = document.querySelector('.vclass video');
+    if (day1) day1.addEventListener('play', function () { track('Day1Start', { ref: window.AMS_REF || 'direct' }, true); }, { once: true });
 
     var pricing = document.getElementById('pricing');
     if (pricing && 'IntersectionObserver' in window) {
