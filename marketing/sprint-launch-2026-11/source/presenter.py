@@ -2,9 +2,11 @@
   python3 presenter.py lines out.json              write the lines to record, {name: spoken text}
   python3 presenter.py render VOICE_DIR W N [id..] render every Nth lesson from W, using VOICE_DIR/<name>.wav
 Record the lines with the presenter-voice skill's speak.py. The voice sample itself must stay out of this repo."""
-import json, os, re, subprocess, sys, wave
+import functools, json, os, re, subprocess, sys, types, wave
 import numpy as np
 import lessonvid as lv
+# most frames repeat the one before, so draw each distinct frame once
+lv.cairosvg = types.SimpleNamespace(svg2png=functools.lru_cache(maxsize=4)(lv.cairosvg.svg2png))
 SLOW = 0.9   # a little slower than her natural pace
 GAP = 0.45   # seconds between joined sentences
 ONES = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split()
@@ -40,7 +42,7 @@ def join(voice, keys, out):
     parts, marks, t = [], [], 0.0
     for k in keys:
         tmp = out[:-4] + f'_{k}.tmp.wav'
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f'{voice}/{k}.wav', '-af', f'atempo={SLOW}', '-ar', '44100', '-ac', '1', tmp], check=True)
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f'{voice}/{k}.wav', '-af', f'atempo={SLOW},volume=0.7', '-ar', '44100', '-ac', '1', tmp], check=True)
         with wave.open(tmp) as w: x = np.frombuffer(w.readframes(w.getnframes()), '<i2')
         os.remove(tmp)
         if parts: parts.append(np.zeros(int(GAP * 44100), '<i2')); t += GAP
