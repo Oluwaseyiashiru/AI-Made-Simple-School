@@ -2,7 +2,7 @@
    AI Made Simple School — Service Worker v2
    Enables PWA install + offline support
 ═══════════════════════════════════════════════════ */
-const CACHE = 'ams-v20';
+const CACHE = 'ams-v21';
 const STATIC = [
   '/',
   '/index.html',
@@ -12,7 +12,6 @@ const STATIC = [
   '/ams-config.js',
   '/terms.html',
   '/privacy.html',
-  '/assets/ona-services-logo.png',
   '/login.html',
   '/register.html',
   '/dashboard.html',

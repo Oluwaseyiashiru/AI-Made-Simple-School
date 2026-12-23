@@ -2,7 +2,7 @@
 ### Nigeria's Premier AI Learning School — [aimadesimpleschool.com](https://aimadesimpleschool.com)
 
 > Master AI in 30 Minutes a Day. From beginner to AI-proficient in 90 days.  
-> Built and coded by **Oluwaseyi Ashiru** · Ona Services Ltd © 2026
+> Built and coded by **Oluwaseyi Ashiru** · Business Play Ltd © 2026
 
 ---
 
@@ -278,6 +278,6 @@ GitHub Pages serves from `main` branch root → live at `aimadesimpleschool.com`
 
 ---
 
-*Built with 🖤 by Oluwaseyi Ashiru for AI Made Simple School — Ona Services Ltd*
+*Built with 🖤 by Oluwaseyi Ashiru for AI Made Simple School — Business Play Ltd*
 
 **WhatsApp:** +234 703 313 4979 (all WhatsApp buttons use `wa.me/2347033134979` with a pre-written message).
