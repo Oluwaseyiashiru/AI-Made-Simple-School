@@ -69,7 +69,7 @@ def make(lid,n,full,sh,trackname):
             y=400+i*400
             o+=f'<g opacity="{ease(p):.2f}" transform="translate({(1-ease(p))*120:.0f},0)">'+card(60,y,960,360)
             o+=f'<circle cx="150" cy="{y+90}" r="50" fill="{GOLD}"/>'+T(150,y+110,str(i+1),56,BG,800,'Inter Display')
-            o+=wl(230,y+100,s,27,50,CREAM,600,1.25)+'</g>'
+            o+=wl(230,y+100,s,26,50,CREAM,600,1.25)+'</g>'
         return o
     def s_watch(lt,L):
         a=ease(P(lt,0,0.5)); o=f'<g opacity="{a:.2f}"><path d="M540 420 L700 700 L380 700 Z" fill="none" stroke="{RED}" stroke-width="16" stroke-linejoin="round"/>'+T(540,670,'!',150,RED,800,'Inter Display')+'</g>'
