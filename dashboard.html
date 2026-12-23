@@ -499,7 +499,7 @@ document.addEventListener('click',function(e){
   <main class="main-content" id="mainContent"></main>
 </div>
 <footer class="ams-foot">
-  <p class="ams-foot-copy">© 2026 AI Made Simple School by Ona Services Ltd.</p>
+  <p class="ams-foot-copy">© 2026 AI Made Simple School by Business Play Ltd.</p>
   <div class="ams-foot-nav" role="navigation" aria-label="Footer"><a href="index.html">Home</a><a href="programmes.html">Programmes</a><a href="about.html">About</a><a href="admin-login.html">Admin</a></div>
 </footer>
 <script src="lessons-plus.js"></script>
@@ -1026,7 +1026,7 @@ function renderSprintMain(main){
     <div class="modules-list"><div class="modules-label">Your 4 weeks</div>${SPRINT_WEEKS.map(g=>{const tot=g.e-g.s+1;const dn=sprintDone().filter(x=>x>=g.s&&x<=g.e).length;const pct=Math.round(dn/tot*100);const act=d>=g.s&&d<=g.e;
       return `<div class="module-card" onclick="selectSprintDay(${g.s})"><div class="module-card-hdr"><span class="module-phase-tag">WEEK ${g.n} · DAYS ${g.s}–${g.e}</span><span class="module-status ${pct===100?'status-done':act?'status-active':'status-locked'}">${pct===100?'✓ Done':act?'● Active':'◦ '+dn+'/'+tot}</span></div><div class="module-title">Week ${g.n} — ${g.nm}</div><div class="module-bar"><div class="module-bar-fill" style="width:${pct}%"></div></div></div>`;}).join('')}</div>
     <div class="modules-list"><div class="modules-label">Your track</div>${renderSprintTrackPicker()}</div>
-    <div class="sp-next"><b>Finished the Sprint?</b> Go deeper with <a href="programmes.html#programs">AI Expert User</a> (₦25,000/month, 12 weeks) or learn to earn with <a href="programmes.html#programs">AI Mastery to Money</a> (₦50,000/month).</div>`;
+    <div class="sp-next"><b>Finished the Sprint?</b> Keep your daily practice going, and tell us on WhatsApp what you'd like to learn next.</div>`;
   setGreeting();
   const pb=document.getElementById('globalProgressBar');if(pb)pb.style.width=Math.round(doneN/30*100)+'%';
   const pp=document.getElementById('globalProgressPct');if(pp)pp.textContent=Math.round(doneN/30*100)+'%';

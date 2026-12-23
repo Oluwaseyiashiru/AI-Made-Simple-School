@@ -845,7 +845,7 @@ window.AMS_SPRINT={
     "Update your CV/LinkedIn with an \"AI skills\" line backed by one result from your sprint.",
     "Use today's prompt to draft 3 CV bullet points and a LinkedIn post about your sprint.",
     "Write your next-90-days plan: 3 skills to deepen, 1 project, 1 weekly habit.",
-    "Choose your next step: keep practising, or join AI Expert User or Mastery to Money."
+    "Choose your next step: keep practising with the prompts you saved."
    ],
    "prompt": "I just finished a 30-day AI-at-work sprint as a {role}. My results: [time saved, SOPs, assistants built, examples].\n1. Write 3 CV bullet points that show AI skills with evidence (no hype).\n2. Write a short LinkedIn post about what I learnt, ending with one useful tip for others in my field.\n3. Suggest 5 remote-friendly roles or opportunities in my field where these skills help, and what to learn next for each.",
    "apply": "Post your LinkedIn update or send your updated CV to one opportunity this week.",

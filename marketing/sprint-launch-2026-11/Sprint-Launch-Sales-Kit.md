@@ -5,7 +5,7 @@ subtitle: "AI Made Simple School · 30-Day Professional AI Sprint · ₦10,000"
 
 # 1. The plan in one paragraph
 
-Fifty sales in one day (₦500,000) will not come from posting and waiting. It comes from three channels working at once: **(A) personal one-to-one WhatsApp messages to people who already know you, (B) two or three team deals with companies or groups, and (C) referrals from the 280+ people you have already trained.** Social posts and status updates support those conversations. They make people recognise the offer when your message arrives. They are not the main engine.
+Fifty sales in one day (₦500,000) will not come from posting and waiting. It comes from three channels working at once: **(A) personal one-to-one WhatsApp messages to people who already know you, (B) two or three team deals with companies or groups, and (C) referrals from people you have already trained.** Social posts and status updates support those conversations. They make people recognise the offer when your message arrives. They are not the main engine.
 
 **Honest urgency for today:** everyone who pays before **11:59 pm tonight** joins the **Founding Cohort**: a private WhatsApp group for this week's starters, and a free 30-minute live kick-off call (pick a date, for example Thursday at 7 pm). Only use this if you will actually run the group and the call. Never invent scarcity. You have 200 codes, so do not say "only 50 left".
 
@@ -79,7 +79,7 @@ Replace [Name] and send each message personally. Send a voice note if you know t
 | "₦10,000 is too much right now." | "I understand. It's ₦333 a day for 30 days. If it saves you one evening of work, it has paid for itself. And there's a 7-day money-back guarantee, so you can't lose." |
 | "Let me think about it." | "Of course. What would you need to see to decide? … Meanwhile, Day 1 is free, so do that tonight and decide tomorrow. The founding cohort group closes tonight, though." |
 | "I'm not techy." | "No coding at all. If you can send a WhatsApp message, you can do this. Lesson one is literally how to type a better question." |
-| "Is it legit?" | "Fair question. We're AI Made Simple School, run by Ona Services Ltd in Abuja. We've trained 280+ people and 4 companies. Pay through Paystack (the official link), and if it isn't for you, message us within 7 days for a full refund." |
+| "Is it legit?" | "Fair question. We're AI Made Simple School, run by Ona Services Ltd in Abuja. Pay through Paystack (the official link), and if it isn't for you, message us within 7 days for a full refund." |
 | "Can I share the code with my friend?" | "Each code is for one person: it's tied to your name and your 30 days. But send me your friend's number and I'll send them Day 1 free." |
 | "Send me your account number." | Prefer the Paystack link (it emails a receipt automatically). For transfers, send ONLY the official business account and confirm the payment before you send a code. |
 
@@ -88,7 +88,7 @@ Replace [Name] and send each message personally. Send a voice note if you know t
 1. **Open:** "Hi [Name], it's [you] from AI Made Simple. Have you got two minutes? I'm calling because you're the person who [leads the team / runs the association]."
 2. **Problem:** "Most teams I speak to are told to 'use AI' but nobody has shown them how, so they either don't use it or use it badly. Is that true for your team?" (Let them talk.)
 3. **Offer:** "We run a 30-Day AI Sprint: 30 minutes a day, lessons written for their role (operations, sales, projects, small business, students, creatives). It's ₦10,000 per person. If you enrol 10 people today, we'll do a free 30-minute live kick-off for your team." (Only offer the kick-off if you will run it.)
-4. **Proof:** "We've trained 280+ people and 4 companies, and there's a 7-day money-back guarantee."
+4. **Proof:** "Day 1 is free to try, and there's a 7-day money-back guarantee."
 5. **Close:** "Shall I send an invoice for 10 now, so they can start this week?" If they hesitate: "How many people would you start with? Even 5 is fine."
 6. **After the call:** send the invoice or payment details within 10 minutes. Ask for the list of names, and send each person their own code.
 
@@ -205,7 +205,7 @@ Add a link sticker to the Paystack link or sprint-day1.html, a poll ("Do you use
 >
 > Lessons are written for six tracks: corporate and operations, sales, project and event management, small business, students and educators, and creatives.
 >
-> ₦10,000 for 30 days. Day 1 is free, with a 7-day money-back guarantee. We've trained 280+ people and 4 companies so far.
+> ₦10,000 for 30 days. Day 1 is free, with a 7-day money-back guarantee.
 >
 > If you lead a team, message me. We'll run a free live kick-off for teams of 10 who join this week.
 >

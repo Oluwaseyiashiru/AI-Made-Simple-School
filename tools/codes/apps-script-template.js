@@ -38,7 +38,7 @@ var CFG = {
   FROM_EMAIL: 'updates@aimadesimpleschool.com',
   FROM_NAME:  'AI Made Simple School',
   REPLY_TO:   'updates@aimadesimpleschool.com',
-  POSTAL:     'Ona Services Limited, Abuja, Nigeria',
+  POSTAL:     'Business Play Ltd, Abuja, Nigeria',
   BRIEF_CAT:  'Weekly AI Brief',
   CODE_DAYS:  __DAYS__,
   MAX_DEVICES: 3
