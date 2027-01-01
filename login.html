@@ -175,9 +175,6 @@ body:has(.pwa-banner.show){padding-bottom:140px;}
   <div class="ams-foot-nav" role="navigation" aria-label="Footer"><a href="index.html">Home</a><a href="programmes.html">Programmes</a><a href="about.html">About</a><a href="admin-login.html">Admin</a></div>
 </footer>
 
-<script src="ams-sha256.js"></script>
-<script src="access-codes.js"></script>
-<script src="access-firstuse.js"></script>
 <script src="ams-config.js"></script>
 <!-- Service Worker + PWA Install -->
 <script>
@@ -194,7 +191,6 @@ function applyTheme(m){const d=window.matchMedia('(prefers-color-scheme:dark)').
 (function(){const s=localStorage.getItem('ams-theme')||'dark';applyTheme(s);const map={light:'themeLight',dark:'themeDark',system:'themeSystem'};document.addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('.theme-btn').forEach(b=>b.classList.remove('active'));document.getElementById(map[s])?.classList.add('active');});})();
 
 /* ── DATA ── */
-function getCodes(){return JSON.parse(localStorage.getItem('ams-codes')||'[]');}
 function getSession(){return JSON.parse(localStorage.getItem('ams-session')||'null');}
 function saveSession(d){localStorage.setItem('ams-session',JSON.stringify(d));}
 
@@ -210,7 +206,7 @@ function saveSession(d){localStorage.setItem('ams-session',JSON.stringify(d));}
       var t=document.createElement('span'); t.textContent='You are signed in as '+s.name+'. ';
       var go=document.createElement('a'); go.href='dashboard.html'; go.textContent='Continue to dashboard \u2192'; go.style.cssText='color:inherit;font-weight:700;';
       var out=document.createElement('a'); out.href='#'; out.textContent='Sign out'; out.style.cssText='color:inherit;margin-left:12px;text-decoration:underline;';
-      out.onclick=function(e){e.preventDefault();localStorage.removeItem('ams-session');a.classList.remove('visible');};
+      out.onclick=function(e){e.preventDefault();localStorage.removeItem('ams-session');localStorage.removeItem('ams-course');a.classList.remove('visible');};
       a.style.display='block'; a.style.lineHeight='1.7';
       var row=document.createElement('div'); row.style.marginTop='6px';
       row.appendChild(go); row.appendChild(out);
@@ -220,44 +216,23 @@ function saveSession(d){localStorage.setItem('ams-session',JSON.stringify(d));}
 })();
 
 /* ── ACCESS CODE LOGIN ── */
-function findOfficialCode(code){
-  if(!window.AMS_CODES || !window.amsSha256) return null;
-  var h = window.amsSha256((window.AMS_CODE_SALT||'') + code);
-  for(var i=0;i<window.AMS_CODES.length;i++){ if(window.AMS_CODES[i].h===h) return window.AMS_CODES[i]; }
-  return null;
-}
 function fmtDate(d){ return new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Lagos'}); }
 function showAlert(id,type,msg){const e=document.getElementById(id);e.className='alert '+type+' visible';e.textContent=msg;setTimeout(()=>e.classList.remove('visible'),6000);}
 
-/* ── FIRST-USE CODES (PBKDF2 hash check, then start the clock on first use) ── */
-function fuHex(buf){ return Array.prototype.map.call(new Uint8Array(buf),function(b){return ('0'+b.toString(16)).slice(-2);}).join(''); }
-async function fuHash(canon, FU){
-  var enc=new TextEncoder();
-  var key=await crypto.subtle.importKey('raw',enc.encode(canon),'PBKDF2',false,['deriveBits']);
-  var bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode(FU.salt),iterations:FU.iterations},key,256);
-  return fuHex(bits);
+/* The server checks the code. Nothing here can unlock a lesson. */
+async function askServer(code,name){
+  const r=await fetch(AMS_API.courseUrl,{method:'POST',body:JSON.stringify({do:'sign_in',code:code,name:name})});
+  if(!r.ok) throw new Error(r.status);
+  return r.json();
 }
-function fuDevice(){ try{ var d=localStorage.getItem('ams-dev'); if(!d){ d=fuHex(crypto.getRandomValues(new Uint8Array(8))); localStorage.setItem('ams-dev',d);} return d; }catch(e){ return 'nodev'; } }
-async function tryFirstUse(rawCode, name){
-  var FU=window.AMS_FU; if(!FU || !window.crypto || !crypto.subtle) return null;
-  var canon=rawCode.replace(/[^A-Z0-9]/g,''); if(canon.length<8) return null;
-  var h=await fuHash(canon, FU); if(FU.hashes.indexOf(h)<0) return null;
-  var acts={}; try{ acts=JSON.parse(localStorage.getItem('ams-activations')||'{}'); }catch(e){}
-  var a=acts[h], first=false, api=(window.AMS_API||{}).apiUrl;
-  if(api){
-    try{
-      var r=await fetch(api+(api.indexOf('?')<0?'?':'&')+'action=redeem&h='+h+'&name='+encodeURIComponent(name)+'&dev='+fuDevice(),{cache:'no-store'});
-      var j=await r.json();
-      if(j.status==='taken') return {error:'This code is already in use by someone else. If it is yours, message us on WhatsApp and we will sort it out.'};
-      if(j.status==='device_limit') return {error:'This code is already in use on 3 devices. Message us on WhatsApp if you changed phones.'};
-      if(j.status==='expired') return {error:'This code expired on '+fmtDate(j.until)+'. Message us on WhatsApp to renew.'};
-      if(j.status==='ok'){ first=!!j.first; a={name:name,startedAt:j.startedAt,until:j.until}; }
-    }catch(e){ /* offline or script unreachable: fall back to this device's own record */ }
-  }
-  if(!a){ var s=new Date(); a={name:name,startedAt:s.toISOString(),until:new Date(s.getTime()+FU.days*864e5).toISOString()}; first=true; }
-  if(new Date()>new Date(a.until)) return {error:'This code expired on '+fmtDate(a.until)+'. Message us on WhatsApp to renew.'};
-  acts[h]=a; try{ localStorage.setItem('ams-activations',JSON.stringify(acts)); }catch(e){}
-  return {first:first, session:{name:name, code:'FU-'+h.slice(0,8), access:FU.access, paid:true, adminSession:false, validUntil:a.until, startedAt:a.startedAt, programme:FU.programme, label:FU.label}};
+function codeError(j){
+  return {
+    early:'This code becomes active on '+fmtDate(j.at)+'.',
+    expired:'This code expired on '+fmtDate(j.at)+(j.kind==='month'?'. Please request this month\'s code.':'. Message us on WhatsApp to renew.'),
+    taken:'This code is already in use by someone else. If it is yours, message us on WhatsApp and we will sort it out.',
+    inactive:'This access code has been deactivated. Contact your admin.',
+    wait:'Too many wrong codes. Please wait 10 minutes and try again.'
+  }[j.error]||'Invalid access code. Check your code and try again.';
 }
 
 function handleCodeLogin(){
@@ -270,82 +245,21 @@ function handleCodeLogin(){
 
   btn.classList.add('loading'); btn.disabled=true;
 
-  setTimeout(async function(){
+  askServer(rawCode,name).then(function(j){
     btn.classList.remove('loading'); btn.disabled=false;
-
-    /* 0) First-use codes: the 30 days start the first time the code is used */
-    var fu = null;
-    try{ fu = await tryFirstUse(rawCode, name); }catch(e){ fu = null; }
-    if(fu){
-      if(fu.error){ showAlert('loginAlert','error',fu.error); return; }
-      saveSession(fu.session);
-      showAlert('loginAlert','success', fu.first
-        ? 'Welcome, '+name+'! Your 30 days start today. Redirecting\u2026'
-        : 'Welcome back, '+name+'! Your access runs until '+fmtDate(fu.session.validUntil)+'. Redirecting\u2026');
-      setTimeout(function(){ window.location.href='dashboard.html'; }, 1200);
-      return;
-    }
-
-    /* 1) Official monthly codes (access-codes.js) — work on every device */
-    var official = findOfficialCode(rawCode);
-    if(official){
-      var now = new Date();
-      if(now < new Date(official.from)){
-        showAlert('loginAlert','error','This code becomes active on ' + fmtDate(official.from) + '.');
-        return;
-      }
-      if(now > new Date(official.until)){
-        showAlert('loginAlert','error','This code expired on ' + fmtDate(official.until) + '. Please request this month\'s code.');
-        return;
-      }
-      saveSession({
-        name:name, code:rawCode, access:official.access, paid:true, adminSession:false,
-        validUntil:official.until, programme:official.programme, label:official.label
-      });
-      showAlert('loginAlert','success','Welcome, '+name+'! Redirecting to your dashboard\u2026');
-      setTimeout(function(){ window.location.href='dashboard.html'; }, 1200);
-      return;
-    }
-
-    /* 2) Legacy codes generated in the admin panel (only valid on the device that made them) */
-    const codes = getCodes();
-    const match = codes.find(function(c){ return c.code === rawCode; });
-
-    if(!match){
-      showAlert('loginAlert','error','Invalid access code. Check your code and try again.');
-      return;
-    }
-    if(!match.active){
-      showAlert('loginAlert','error','This access code has been deactivated. Contact your admin.');
-      return;
-    }
-    if(match.expiresAt && new Date(match.expiresAt) < new Date()){
-      showAlert('loginAlert','error','This code expired on ' + new Date(match.expiresAt).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}) + '. Please request a new code.');
-      return;
-    }
-
-    /* Record usage */
-    if(!match.usedBy) match.usedBy=[];
-    var already = match.usedBy.find(function(u){ return u.name.toLowerCase()===name.toLowerCase(); });
-    if(!already) match.usedBy.push({name:name,timestamp:new Date().toISOString()});
-    var idx = codes.findIndex(function(c){ return c.code===rawCode; });
-    codes[idx] = match;
-    localStorage.setItem('ams-codes', JSON.stringify(codes));
-
-    /* Create session */
-    saveSession({
-      name:name,
-      code:rawCode,
-      access: match.access || {},
-      paid: true,
-      adminSession: false,
-      validUntil: match.expiresAt || null,
-      programme: match.programme || 'expert'
-    });
-
-    showAlert('loginAlert','success','Welcome, '+name+'! Redirecting to your dashboard\u2026');
+    if(!j.token){ showAlert('loginAlert','error',codeError(j)); return; }
+    localStorage.removeItem('ams-course');
+    saveSession(Object.assign({token:j.token,paid:true,adminSession:false},j.me));
+    showAlert('loginAlert','success', j.first
+      ? 'Welcome, '+name+'! Your 30 days start today. Redirecting\u2026'
+      : j.kind==='first_use'
+      ? 'Welcome back, '+name+'! Your access runs until '+fmtDate(j.me.validUntil)+'. Redirecting\u2026'
+      : 'Welcome, '+name+'! Redirecting to your dashboard\u2026');
     setTimeout(function(){ window.location.href='dashboard.html'; }, 1200);
-  }, 800);
+  }).catch(function(){
+    btn.classList.remove('loading'); btn.disabled=false;
+    showAlert('loginAlert','error','We could not check your code. Check your internet connection and try again.');
+  });
 }
 
 /* Enter key triggers login */
@@ -358,6 +272,7 @@ document.addEventListener('DOMContentLoaded',function(){
 
 /* ── DEMO ACCESS ── */
 function handleDemoLogin(){
+  localStorage.removeItem('ams-course');
   saveSession({
     name:'Demo User',
     code:'DEMO',

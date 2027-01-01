@@ -2,13 +2,12 @@
    AI Made Simple School — Service Worker v2
    Enables PWA install + offline support
 ═══════════════════════════════════════════════════ */
-const CACHE = 'ams-v20';
+const CACHE = 'ams-v21';
 const STATIC = [
   '/',
   '/index.html',
   '/programmes.html',
   '/about.html',
-  '/access-firstuse.js',
   '/ams-config.js',
   '/terms.html',
   '/privacy.html',
@@ -16,8 +15,7 @@ const STATIC = [
   '/login.html',
   '/register.html',
   '/dashboard.html',
-  '/lessons-plus.js',
-  '/sprint-content.js',
+  '/sprint-free.js',
   '/sprint-config.js',
   '/sprint-day1.html',
   '/blog.html',

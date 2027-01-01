@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<script>(function(){var d=document.documentElement,m="dark";try{m=localStorage.getItem("ams-theme")||"dark"}catch(e){}var k=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches;d.setAttribute("data-theme",m==="system"?(k?"dark":"light"):m);d.setAttribute("data-theme-mode",m);d.classList.add("no-anim");addEventListener("load",function(){setTimeout(function(){d.classList.remove("no-anim")},80)})})();</script>
+<link rel="stylesheet" href="site-ui.css">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — AI Made Simple</title>
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="apple-touch-icon" href="logo.svg">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#C9A84C">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#C9A84C;--gold-dim:rgba(201,168,76,0.15);--transition:0.3s ease;}
+[data-theme="dark"]{--bg:#0E0E10;--bg2:#141416;--bg3:#1C1C20;--border:rgba(255,255,255,0.07);--text:#F0EDE6;--text-muted:#7A7870;--text-secondary:#B8B5AE;--card-bg:#16161A;--card-border:rgba(201,168,76,0.12);--nav-bg:rgba(14,14,16,0.95);--input-bg:#1C1C20;--shadow:0 8px 48px rgba(0,0,0,0.5);--sidebar-bg:#121214;}
+[data-theme="light"]{--bg:#F8F6F1;--bg2:#EEEBE4;--bg3:#E4E1DA;--border:rgba(0,0,0,0.08);--text:#1A1914;--text-muted:#8A877E;--text-secondary:#4A4740;--card-bg:#FAFAF7;--card-border:rgba(201,168,76,0.25);--nav-bg:rgba(248,246,241,0.95);--input-bg:#EEEBE4;--shadow:0 8px 48px rgba(0,0,0,0.1);--sidebar-bg:#EEEBE4;}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;transition:background var(--transition),color var(--transition);}
+nav{position:sticky;top:0;z-index:200;background:var(--nav-bg);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 1.25rem;height:60px;display:flex;align-items:center;gap:0.75rem;}
+.nav-brand{display:flex;align-items:center;gap:8px;text-decoration:none;flex-shrink:0;}
+.nav-logo-svg{border-radius:6px;}
+.nav-name{font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-weight:600;color:var(--text);}
+.nav-prog-tabs{display:flex;gap:4px;flex:1;overflow-x:auto;scrollbar-width:none;}
+.nav-prog-tabs::-webkit-scrollbar{display:none;}
+.prog-tab{padding:5px 12px;border-radius:20px;border:1px solid var(--border);background:transparent;font-size:0.7rem;font-weight:600;color:var(--text-muted);cursor:pointer;white-space:nowrap;transition:all 0.2s;font-family:inherit;}
+.prog-tab.active{background:var(--gold-dim);border-color:var(--gold);color:var(--gold);}
+.nav-right{display:flex;align-items:center;gap:0.6rem;flex-shrink:0;}
+.progress-bar-nav{width:110px;height:4px;background:var(--bg3);border-radius:4px;overflow:hidden;}
+.progress-bar-fill{height:100%;background:var(--gold);border-radius:4px;transition:width 0.5s ease;}
+.progress-pct{font-family:'Space Mono',monospace;font-size:0.66rem;color:var(--gold);font-weight:700;white-space:nowrap;}
+.nav-user{font-size:0.78rem;color:var(--text-secondary);}
+.nav-user strong{color:var(--text);}
+.theme-toggle{display:flex;align-items:center;gap:2px;background:var(--bg3);border-radius:20px;padding:3px;border:1px solid var(--border);}
+.theme-btn{width:26px;height:22px;border:none;border-radius:16px;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;transition:background var(--transition);color:var(--text-muted);}
+.theme-btn.active{background:var(--gold);color:#0E0E10;}
+.btn-logout{background:transparent;border:1px solid var(--border);color:var(--text-muted);padding:5px 10px;border-radius:4px;font-family:'DM Sans',sans-serif;font-size:0.7rem;cursor:pointer;transition:all var(--transition);}
+.btn-logout:hover{border-color:var(--gold);color:var(--gold);}
+/* ── SIDEBAR TOGGLE (hamburger) ── */
+.sidebar-toggle{display:none;align-items:center;justify-content:center;background:var(--bg3);border:1px solid var(--border);color:var(--text-muted);width:34px;height:34px;border-radius:6px;cursor:pointer;font-size:18px;flex-shrink:0;transition:all 0.2s;line-height:1;}
+.sidebar-toggle:hover{border-color:var(--gold);color:var(--gold);background:var(--gold-dim);}
+
+/* ── SIDEBAR OVERLAY backdrop ── */
+.sidebar-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);backdrop-filter:blur(3px);z-index:150;opacity:0;pointer-events:none;transition:opacity 0.3s;}
+
+/* ── NOTIFICATION BAR ── */
+.notif-bar{background:var(--gold-dim);border-bottom:1px solid var(--gold-border);padding:10px clamp(1.25rem,3vw,2.5rem);display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:relative;z-index:80;}
+.notif-icon{font-size:15px;flex-shrink:0;}
+.notif-text{font-size:0.78rem;color:var(--text-secondary);flex:1;line-height:1.4;}
+.btn-enable-notifs{background:var(--gold);color:#0E0E10;border:none;padding:6px 16px;border-radius:4px;font-family:'DM Sans',sans-serif;font-size:0.72rem;font-weight:700;cursor:pointer;text-transform:uppercase;letter-spacing:0.06em;transition:all 0.2s;flex-shrink:0;white-space:nowrap;}
+.btn-enable-notifs:hover{opacity:0.85;}
+.notif-close{background:transparent;border:none;color:var(--text-muted);cursor:pointer;font-size:16px;padding:2px 6px;flex-shrink:0;line-height:1;}
+.notif-close:hover{color:var(--text);}
+
+/* ── CLASS SCHEDULE / CALENDAR WIDGET ── */
+.schedule-card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:10px;padding:1rem 1.25rem;margin-bottom:1.25rem;display:flex;align-items:center;gap:1.25rem;flex-wrap:wrap;position:relative;overflow:hidden;}
+.schedule-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--gold);}
+.schedule-date-block{text-align:center;flex-shrink:0;min-width:52px;}
+.schedule-day-num{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:700;color:var(--gold);line-height:1;}
+.schedule-day-name{font-size:0.58rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-muted);}
+.schedule-divider{width:1px;height:44px;background:var(--border);flex-shrink:0;}
+.schedule-info{flex:1;min-width:140px;}
+.schedule-label{font-size:0.62rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold);margin-bottom:3px;}
+.schedule-title{font-size:0.88rem;font-weight:600;color:var(--text);line-height:1.3;}
+.schedule-time{font-size:0.75rem;color:var(--text-muted);margin-top:3px;display:flex;align-items:center;gap:4px;}
+.schedule-countdown{text-align:right;flex-shrink:0;}
+.countdown-val{font-family:'Space Mono',monospace;font-size:1rem;font-weight:700;color:var(--text);line-height:1;}
+.countdown-lbl{font-size:0.58rem;color:var(--text-muted);letter-spacing:0.06em;text-transform:uppercase;}
+.app-layout{flex:1;display:flex;min-height:calc(100vh - 60px);}
+.sidebar{width:256px;flex-shrink:0;background:var(--sidebar-bg);border-right:1px solid var(--border);overflow-y:auto;position:sticky;top:60px;height:calc(100vh - 60px);padding:1rem 0;transition:transform 0.3s ease,background var(--transition);}
+.sidebar-section{margin-bottom:0.25rem;}
+.sidebar-section-hdr{display:flex;align-items:center;justify-content:space-between;padding:7px 1rem;cursor:pointer;user-select:none;}
+.sidebar-section-title{font-size:0.66rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--text-muted);}
+.sidebar-arrow{font-size:8px;color:var(--text-muted);transition:transform 0.3s;}
+.sidebar-section.open .sidebar-arrow{transform:rotate(180deg);}
+.sidebar-lessons{max-height:0;overflow:hidden;transition:max-height 0.35s ease;}
+.sidebar-section.open .sidebar-lessons{max-height:2400px;}
+.s-lesson{display:flex;align-items:center;gap:7px;padding:7px 1rem 7px 1.75rem;cursor:pointer;transition:background 0.15s;border-left:2px solid transparent;margin-left:-2px;}
+.s-lesson:hover{background:var(--gold-dim);}
+.s-lesson.active{border-left-color:var(--gold);background:var(--gold-dim);}
+.s-lesson.locked{opacity:0.38;cursor:not-allowed;}
+.s-dot{width:6px;height:6px;border:1.5px solid var(--text-muted);border-radius:50%;flex-shrink:0;transition:all 0.2s;}
+.s-dot.done{background:var(--gold);border-color:var(--gold);}
+.s-dot.cur{border-color:var(--gold);box-shadow:0 0 5px rgba(201,168,76,0.5);}
+.s-title{font-size:0.73rem;color:var(--text-secondary);line-height:1.3;flex:1;}
+.s-lesson.active .s-title{color:var(--text);font-weight:500;}
+.s-lock{font-size:9px;color:var(--text-muted);}
+.s-check{font-size:10px;color:var(--gold);}
+.main-content{flex:1;padding:clamp(1.25rem,3vw,2.5rem);min-width:0;}
+.payment-gate{background:var(--card-bg);border:1px solid rgba(201,168,76,0.3);border-radius:12px;padding:2.5rem;text-align:center;max-width:540px;margin:2rem auto;}
+.gate-icon{font-size:2.75rem;margin-bottom:1rem;}
+.gate-title{font-family:'Cormorant Garamond',serif;font-size:1.75rem;font-weight:700;color:var(--text);margin-bottom:0.75rem;}
+.gate-desc{font-size:0.88rem;color:var(--text-secondary);line-height:1.7;margin-bottom:1.75rem;}
+.gate-actions{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;}
+.btn-pay{background:var(--gold);color:#0E0E10;border:none;padding:11px 26px;border-radius:5px;font-family:'DM Sans',sans-serif;font-size:0.83rem;font-weight:700;cursor:pointer;letter-spacing:0.05em;text-transform:uppercase;text-decoration:none;transition:all 0.2s;display:inline-flex;align-items:center;gap:6px;}
+.btn-pay:hover{opacity:0.88;transform:translateY(-1px);}
+.btn-outline{background:transparent;color:var(--text);border:1px solid var(--border);padding:11px 20px;border-radius:5px;font-family:'DM Sans',sans-serif;font-size:0.82rem;cursor:pointer;transition:all 0.2s;}
+.btn-outline:hover{border-color:var(--gold);color:var(--gold);}
+.dash-header{margin-bottom:1.5rem;}
+.welcome-tag{font-size:0.66rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--gold);margin-bottom:0.35rem;}
+.welcome-title{font-family:'Cormorant Garamond',serif;font-size:clamp(1.5rem,3vw,2rem);font-weight:700;color:var(--text);line-height:1.2;}
+.welcome-sub{font-size:0.8rem;color:var(--text-secondary);margin-top:0.35rem;}
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:0.75rem;margin-bottom:1.25rem;}
+.stat-card{background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:0.875rem;}
+.stat-card-label{font-size:0.62rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-muted);margin-bottom:0.2rem;}
+.stat-card-value{font-family:'Cormorant Garamond',serif;font-size:1.75rem;font-weight:700;color:var(--gold);line-height:1;}
+.stat-card-sub{font-size:0.66rem;color:var(--text-muted);margin-top:2px;}
+.week-tracker{background:var(--card-bg);border:1px solid var(--border);border-radius:10px;padding:1.125rem;margin-bottom:1.25rem;}
+.tracker-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:0.875rem;}
+.tracker-title{font-size:0.65rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-muted);}
+.streak-badge{font-family:'Space Mono',monospace;font-size:0.7rem;color:var(--gold);background:var(--gold-dim);padding:3px 10px;border-radius:100px;}
+.week-days{display:flex;gap:0.4rem;}
+.day-circle{flex:1;aspect-ratio:1;max-width:40px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;flex-direction:column;background:transparent;transition:all 0.2s;}
+.day-circle.done{background:var(--gold);border-color:var(--gold);}
+.day-circle.today{border-color:var(--gold);box-shadow:0 0 8px rgba(201,168,76,0.3);}
+.day-name{font-size:0.52rem;font-weight:700;letter-spacing:0.04em;color:var(--text-muted);}
+.day-circle.done .day-name{color:#0E0E10;}
+.phase-progress{display:grid;grid-template-columns:repeat(3,1fr);gap:0.75rem;margin-bottom:1.25rem;}
+.phase-card{background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:0.875rem;text-align:center;}
+.ring-container{position:relative;width:60px;height:60px;margin:0 auto 0.5rem;}
+.ring-svg{transform:rotate(-90deg);}
+.ring-bg{fill:none;stroke:var(--bg3);stroke-width:5;}
+.ring-fill{fill:none;stroke:var(--gold);stroke-width:5;stroke-linecap:round;transition:stroke-dashoffset 0.8s ease;}
+.ring-text{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-size:0.68rem;font-weight:700;color:var(--gold);}
+.phase-label{font-size:0.62rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-muted);margin-bottom:2px;}
+.phase-name{font-size:0.72rem;color:var(--text-secondary);}
+.today-card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:12px;overflow:hidden;margin-bottom:1.25rem;}
+.today-hdr{background:var(--gold-dim);border-bottom:1px solid rgba(201,168,76,0.15);padding:0.8rem 1.25rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;}
+.today-label{font-size:0.66rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--gold);}
+.timer-wrap{display:flex;align-items:center;gap:5px;font-size:0.72rem;color:var(--text-secondary);}
+.timer-display{background:var(--bg3);border-radius:4px;padding:3px 8px;color:var(--gold);font-family:'Space Mono',monospace;font-weight:700;font-size:0.8rem;min-width:54px;text-align:center;}
+.timer-btn{background:var(--bg3);border:1px solid var(--border);color:var(--text-secondary);padding:3px 8px;border-radius:4px;font-size:0.68rem;cursor:pointer;font-family:inherit;}
+.today-body{padding:1.125rem 1.25rem;}
+.today-day{font-family:'Space Mono',monospace;font-size:0.63rem;color:var(--gold);font-weight:700;letter-spacing:0.1em;margin-bottom:0.2rem;}
+.today-title{font-family:'Cormorant Garamond',serif;font-size:1.35rem;font-weight:700;color:var(--text);margin-bottom:0.4rem;}
+.tool-badge{display:inline-flex;align-items:center;gap:5px;background:var(--bg3);border:1px solid var(--border);border-radius:100px;padding:3px 11px;font-size:0.66rem;font-weight:600;color:var(--text-secondary);margin-bottom:0.75rem;}
+.today-desc{font-size:0.82rem;color:var(--text-secondary);line-height:1.7;margin-bottom:0.875rem;}
+.task-box{background:var(--bg3);border-left:3px solid var(--gold);padding:0.75rem 1rem;border-radius:0 6px 6px 0;margin-bottom:0.875rem;}
+.task-label{font-size:0.62rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--gold);margin-bottom:0.25rem;}
+.task-text{font-size:0.8rem;color:var(--text);line-height:1.6;}
+.notes-section{margin-top:0.875rem;}
+.notes-toggle{display:flex;align-items:center;justify-content:space-between;background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:8px 13px;cursor:pointer;font-size:0.72rem;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;color:var(--text-secondary);width:100%;transition:all 0.2s;}
+.notes-toggle:hover{border-color:var(--gold);color:var(--gold);}
+.notes-toggle.open{border-radius:6px 6px 0 0;border-color:var(--gold);color:var(--gold);}
+.notes-toggle .narrow{transition:transform 0.3s;font-size:8px;}
+.notes-toggle.open .narrow{transform:rotate(180deg);}
+.notes-content{max-height:0;overflow:hidden;transition:max-height 0.45s ease;}
+.notes-content.open{max-height:3000px;}
+.notes-inner{border:1px solid var(--gold);border-top:none;border-radius:0 0 6px 6px;padding:1.125rem;background:var(--card-bg);}
+.notes-step{display:flex;gap:8px;margin-bottom:0.75rem;font-size:0.8rem;line-height:1.65;}
+.notes-step:last-child{margin-bottom:0;}
+.step-arrow{color:var(--gold);font-weight:700;flex-shrink:0;margin-top:1px;font-size:0.9rem;}
+.step-body{color:var(--text-secondary);flex:1;}
+.step-body strong{color:var(--text);}
+.notes-highlight{background:var(--gold-dim);border-left:3px solid var(--gold);padding:8px 12px;border-radius:0 5px 5px 0;font-size:0.78rem;color:var(--text);margin:0.5rem 0;line-height:1.6;}
+.notes-warn{background:rgba(224,90,90,0.08);border-left:3px solid #e05a5a;padding:8px 12px;border-radius:0 5px 5px 0;font-size:0.76rem;color:#e05a5a;margin:0.5rem 0;}
+.notes-tip{background:rgba(76,201,112,0.07);border-left:3px solid #4cc974;padding:8px 12px;border-radius:0 5px 5px 0;font-size:0.76rem;color:#5fd48a;margin:0.5rem 0;}
+.notes-section-hd{font-size:0.68rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold);margin:0.875rem 0 0.4rem;}
+.notes-checklist{list-style:none;display:flex;flex-direction:column;gap:4px;}
+.notes-checklist li{display:flex;align-items:flex-start;gap:7px;font-size:0.78rem;color:var(--text-secondary);}
+.notes-checklist li::before{content:"☐";color:var(--gold);flex-shrink:0;}
+/* Lesson enrichment: Understand it / Try this prompt / Watch out / Go deeper */
+.deep-k{font-size:0.66rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold);margin-bottom:0.4rem;}
+.deep-idea{background:var(--bg3);border:1px solid var(--border);border-left:3px solid var(--gold);border-radius:0 8px 8px 0;padding:0.9rem 1rem;margin:0 0 1rem;}
+.deep-idea p{font-size:0.86rem;line-height:1.75;color:var(--text);margin:0;}
+.deep-prompt{border:1px solid var(--border);border-radius:8px;margin:0 0 0.875rem;overflow:hidden;background:var(--card-bg);}
+.deep-prompt-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0.55rem 0.8rem;background:var(--bg3);border-bottom:1px solid var(--border);}
+.deep-prompt-hd .deep-k{margin:0;}
+.deep-copy{background:var(--gold);color:#0E0E10;border:none;border-radius:5px;padding:5px 11px;font-size:0.7rem;font-weight:700;cursor:pointer;white-space:nowrap;min-height:30px;}
+.deep-copy:hover{filter:brightness(1.08);}
+.deep-prompt pre{margin:0;padding:0.8rem 0.9rem;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:0.76rem;line-height:1.6;color:var(--text);white-space:pre-wrap;word-break:break-word;max-height:340px;overflow:auto;}
+.deep-fine{font-size:0.68rem;color:var(--text-muted);line-height:1.5;padding:0 0.9rem 0.65rem;}
+.deep-src .deep-fine{padding:0.5rem 0 0;}
+.deep-watch{background:rgba(224,90,90,0.07);border-left:3px solid #e05a5a;padding:8px 12px;border-radius:0 5px 5px 0;font-size:0.78rem;line-height:1.6;color:var(--text);margin:0 0 0.875rem;}
+.deep-watch b{color:#e05a5a;}
+.deep-src{margin-top:0.875rem;border:1px dashed var(--border);border-radius:8px;padding:0.8rem 0.9rem;}
+.deep-src ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;}
+.deep-src li{display:flex;flex-direction:column;gap:1px;}
+.deep-src a{color:var(--text);font-size:0.8rem;font-weight:600;text-decoration:none;border-bottom:1px solid transparent;align-self:flex-start;}
+.deep-src a:hover{color:var(--gold);border-bottom-color:var(--gold);}
+.sp-video{margin:0 0 1rem;background:#000;border-radius:12px;overflow:hidden;border:1px solid var(--border);}
+.sp-video video{display:block;width:100%;max-height:72vh;aspect-ratio:9/16;object-fit:contain;background:#0E0E10;margin:0 auto;}
+.sp-vcap{font-size:.72rem;color:var(--text-muted);padding:.45rem .75rem;background:var(--card-bg);}
+.sp-win{font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:700;line-height:1.3;color:var(--text);margin:0 0 .35rem;}
+.sp-win span{display:block;font-family:'DM Sans',sans-serif;font-size:.66rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:.2rem;}
+.sp-why{font-size:.86rem;line-height:1.65;color:var(--text-secondary);margin:0 0 1rem;}
+.sp-proof{margin-top:.6rem;font-size:.8rem;line-height:1.55;color:var(--text);background:rgba(201,168,76,.08);border-left:3px solid var(--gold);padding:.5rem .75rem;border-radius:0 6px 6px 0;}
+.sp-proof b{color:var(--gold);}
+.sp-more{margin:.25rem 0 1rem;border:1px solid var(--border);border-radius:8px;padding:.6rem .85rem;}
+.sp-more summary{cursor:pointer;font-size:.8rem;font-weight:600;color:var(--text-secondary);}
+.sp-more p{font-size:.82rem;line-height:1.7;color:var(--text-secondary);margin:.6rem 0;}
+@media(min-width:700px){.sp-video video{max-height:560px;}}
+.sp-block{margin:0 0 1rem;}
+.sp-block p{font-size:.86rem;line-height:1.75;color:var(--text);margin:0;}
+.sp-k{font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin-bottom:.45rem;display:flex;gap:.45rem;align-items:baseline;}
+.sp-k b{font-family:'Cormorant Garamond',serif;font-size:1.05rem;letter-spacing:0;text-transform:none;color:var(--text);}
+.sp-steps{margin:0 0 .75rem 1.1rem;display:grid;gap:.4rem;font-size:.82rem;line-height:1.6;color:var(--text-secondary);}
+.sp-picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:.5rem;}
+.sp-trk{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:.7rem .8rem;border-radius:8px;border:1px solid var(--border);background:var(--card-bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:.82rem;font-weight:600;cursor:pointer;min-height:44px;}
+.sp-trk small{font-weight:400;font-size:.7rem;color:var(--text-muted);line-height:1.35;}
+.sp-trk.on{border-color:var(--gold);background:var(--gold-dim);}
+.sp-tools{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:space-between;margin:0 0 1.25rem;}
+.sp-wa{background:#25D366;color:#06210F;text-decoration:none;font-size:.78rem;font-weight:700;padding:9px 14px;border-radius:6px;min-height:40px;display:inline-flex;align-items:center;}
+.sp-fast{font-size:.78rem;color:var(--text-secondary);display:flex;gap:.45rem;align-items:center;cursor:pointer;}
+.sp-next{font-size:.8rem;color:var(--text-secondary);border:1px dashed var(--border);border-radius:8px;padding:.8rem .9rem;margin-bottom:1.5rem;}
+.sp-next a{color:var(--gold);}
+.deep-src li span{font-size:0.66rem;color:var(--text-muted);letter-spacing:0.02em;}
+/* ── PAGE FOOTER ── */
+footer{background:var(--bg2);border-top:1px solid var(--border);padding:1.125rem clamp(1.25rem,3vw,2.5rem);position:relative;z-index:10;flex-shrink:0;}
+.footer-inner{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;}
+.footer-copy{font-size:0.74rem;color:var(--text-muted);}
+.footer-links{display:flex;gap:1.5rem;align-items:center;}
+.footer-links a{font-size:0.74rem;color:var(--text-muted);text-decoration:none;transition:color var(--transition);}
+.footer-links a:hover{color:var(--gold);}
+.today-footer{padding:0.875rem 1.25rem;border-top:1px solid var(--border);display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;}
+.btn-complete{white-space:nowrap;background:var(--gold);color:#0E0E10;border:none;padding:8px 20px;border-radius:5px;font-family:'DM Sans',sans-serif;font-size:0.76rem;font-weight:700;cursor:pointer;letter-spacing:0.05em;text-transform:uppercase;transition:all 0.2s;display:flex;align-items:center;gap:5px;}
+.btn-complete:hover{opacity:0.85;transform:translateY(-1px);}
+.btn-complete:disabled{opacity:0.5;cursor:not-allowed;transform:none;}
+.btn-complete.done{background:#4a7c59;}
+.btn-next{background:transparent;color:var(--text-secondary);border:1px solid var(--border);padding:8px 14px;border-radius:5px;font-family:'DM Sans',sans-serif;font-size:0.76rem;cursor:pointer;transition:all 0.2s;}
+.btn-next:hover{border-color:var(--gold);color:var(--gold);}
+.modules-list{margin-bottom:1.25rem;}
+.modules-label{font-size:0.66rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--text-muted);margin-bottom:0.75rem;}
+.module-card{background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:0.875rem;margin-bottom:0.5rem;transition:border-color 0.2s;cursor:pointer;}
+.module-card:hover{border-color:rgba(201,168,76,0.2);}
+.module-card.locked{cursor:not-allowed;}
+.module-card-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:0.25rem;}
+.module-phase-tag{font-family:'Space Mono',monospace;font-size:0.6rem;color:var(--gold);font-weight:700;letter-spacing:0.1em;}
+.module-status{font-size:0.62rem;padding:2px 7px;border-radius:100px;font-weight:600;}
+.status-locked{background:rgba(120,120,120,0.1);color:var(--text-muted);}
+.status-active{background:rgba(201,168,76,0.1);color:var(--gold);}
+.status-done{background:rgba(74,124,89,0.1);color:#5fd48a;}
+.module-title{font-size:0.87rem;font-weight:600;color:var(--text);margin-bottom:0.2rem;}
+.module-sub{font-size:0.73rem;color:var(--text-muted);}
+.module-bar{height:3px;background:var(--bg3);border-radius:3px;margin-top:0.65rem;overflow:hidden;}
+.module-bar-fill{height:100%;background:var(--gold);border-radius:3px;transition:width 0.6s ease;}
+.mc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1rem;margin-bottom:1.5rem;}
+.mc-card{background:var(--card-bg);border:1px solid var(--border);border-radius:10px;padding:1.125rem;position:relative;overflow:hidden;transition:all 0.2s;}
+.mc-card:hover:not(.locked){border-color:rgba(201,168,76,0.3);transform:translateY(-2px);}
+.mc-card.locked{opacity:1;}
+.mc-card.locked .mc-name,.mc-card.locked .mc-desc{opacity:0.75;}
+.mc-syllabus-toggle{display:flex;align-items:center;justify-content:space-between;background:var(--bg3);border:1px solid var(--border);border-radius:5px;padding:7px 12px;cursor:pointer;font-size:0.68rem;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-secondary);width:100%;transition:all 0.2s;margin-bottom:0.5rem;}
+.mc-syllabus-toggle:hover{border-color:var(--gold);color:var(--gold);}
+.mc-syllabus-toggle.open{border-radius:5px 5px 0 0;border-color:var(--gold);color:var(--gold);}
+.mc-syllabus-toggle .sarrow{font-size:8px;transition:transform 0.3s;}
+.mc-syllabus-toggle.open .sarrow{transform:rotate(180deg);}
+.mc-syllabus-list{max-height:0;overflow:hidden;transition:max-height 0.35s ease;}
+.mc-syllabus-list.open{max-height:500px;}
+.mc-syllabus-inner{border:1px solid var(--gold);border-top:none;border-radius:0 0 5px 5px;overflow:hidden;margin-bottom:0.75rem;}
+.mc-syllabus-item{display:flex;align-items:center;gap:8px;padding:6px 12px;border-bottom:1px solid var(--border);font-size:0.75rem;color:var(--text-secondary);}
+.mc-syllabus-item:last-child{border-bottom:none;}
+.mc-syllabus-item::before{content:'';width:5px;height:5px;background:var(--gold);border-radius:50%;flex-shrink:0;}
+.mc-upgrade-btn{display:inline-flex;align-items:center;gap:6px;background:var(--gold-dim);border:1px solid rgba(201,168,76,0.35);color:var(--gold);padding:7px 14px;border-radius:4px;font-family:'DM Sans',sans-serif;font-size:0.72rem;font-weight:700;cursor:pointer;text-transform:uppercase;letter-spacing:0.05em;text-decoration:none;transition:all 0.2s;width:100%;justify-content:center;}
+.mc-upgrade-btn:hover{background:var(--gold);color:#0E0E10;}
+.mc-num{font-family:'Space Mono',monospace;font-size:0.62rem;color:var(--gold);font-weight:700;letter-spacing:0.1em;margin-bottom:0.35rem;}
+.mc-name{font-size:0.87rem;font-weight:600;color:var(--text);margin-bottom:0.3rem;line-height:1.3;}
+.mc-desc{font-size:0.73rem;color:var(--text-muted);line-height:1.5;margin-bottom:0.75rem;}
+.mc-lock-badge{display:inline-flex;align-items:center;gap:4px;background:rgba(120,120,120,0.1);border:1px solid var(--border);border-radius:100px;padding:3px 10px;font-size:0.63rem;color:var(--text-muted);}
+
+.blog-filter-bar{display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1.5rem;}
+.blog-filter{padding:6px 14px;border-radius:20px;border:1px solid var(--border);background:transparent;font-size:0.73rem;font-weight:600;color:var(--text-muted);cursor:pointer;transition:all 0.2s;font-family:inherit;letter-spacing:0.04em;}
+.blog-filter.active{background:var(--gold-dim);border-color:rgba(201,168,76,0.4);color:var(--gold);}
+.blog-filter:hover:not(.active){border-color:rgba(201,168,76,0.3);color:var(--text);}
+.blog-featured{background:var(--card-bg);border:1px solid var(--card-border);border-radius:12px;padding:2rem;margin-bottom:1.5rem;position:relative;overflow:hidden;cursor:pointer;transition:all 0.2s;}
+.blog-featured:hover{border-color:rgba(201,168,76,0.35);transform:translateY(-2px);box-shadow:0 8px 32px rgba(0,0,0,0.3);}
+.blog-featured::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#C9A84C,transparent);}
+.blog-featured-meta{display:flex;align-items:center;gap:0.6rem;margin-bottom:1rem;flex-wrap:wrap;}
+.blog-category{font-size:0.62rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;padding:3px 10px;border-radius:100px;background:var(--gold-dim);border:1px solid rgba(201,168,76,0.3);color:var(--gold);}
+.blog-category.tools{background:rgba(76,130,201,0.1);border-color:rgba(76,130,201,0.3);color:#6BA3D4;}
+.blog-category.business{background:rgba(76,201,112,0.1);border-color:rgba(76,201,112,0.3);color:#5fd48a;}
+.blog-category.tutorials{background:rgba(201,130,76,0.1);border-color:rgba(201,130,76,0.3);color:#D4956B;}
+.blog-category.industry{background:rgba(180,76,201,0.1);border-color:rgba(180,76,201,0.3);color:#C47AD4;}
+.blog-date{font-size:0.7rem;color:var(--text-muted);}
+.blog-read-time{font-size:0.7rem;color:var(--text-muted);}
+.blog-featured-title{font-family:'Cormorant Garamond',serif;font-size:1.65rem;font-weight:700;color:var(--text);line-height:1.25;margin-bottom:0.75rem;}
+.blog-featured-excerpt{font-size:0.84rem;color:var(--text-secondary);line-height:1.7;margin-bottom:1.25rem;}
+.blog-read-btn{display:inline-flex;align-items:center;gap:6px;background:var(--gold);color:#0E0E10;padding:9px 18px;border-radius:6px;font-size:0.76rem;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;border:none;cursor:pointer;font-family:inherit;transition:all 0.2s;}
+.blog-read-btn:hover{opacity:0.88;}
+.blog-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem;margin-bottom:1.5rem;}
+.blog-card{background:var(--card-bg);border:1px solid var(--border);border-radius:10px;padding:1.25rem;cursor:pointer;transition:all 0.2s;display:flex;flex-direction:column;gap:0.6rem;}
+.blog-card:hover{border-color:rgba(201,168,76,0.3);transform:translateY(-2px);}
+.blog-card-title{font-size:0.9rem;font-weight:600;color:var(--text);line-height:1.4;}
+.blog-card-excerpt{font-size:0.76rem;color:var(--text-muted);line-height:1.6;flex:1;}
+.blog-card-footer{display:flex;align-items:center;justify-content:space-between;margin-top:0.25rem;}
+.blog-detail-panel{background:var(--card-bg);border:1px solid var(--card-border);border-radius:12px;padding:2rem;margin-bottom:1.5rem;display:none;}
+.blog-detail-panel.visible{display:block;}
+.blog-detail-title{font-family:'Cormorant Garamond',serif;font-size:1.75rem;font-weight:700;color:var(--text);line-height:1.25;margin-bottom:1rem;}
+.blog-detail-header{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:1.5rem;}
+.blog-close-btn{background:transparent;border:1px solid var(--border);color:var(--text-muted);padding:6px 14px;border-radius:6px;font-family:'DM Sans',sans-serif;font-size:0.73rem;cursor:pointer;flex-shrink:0;transition:all 0.2s;}
+.blog-close-btn:hover{border-color:rgba(201,168,76,0.4);color:var(--gold);}
+.blog-body{font-size:0.88rem;color:var(--text-secondary);line-height:1.85;}
+.blog-body h3{font-family:'Cormorant Garamond',serif;font-size:1.2rem;font-weight:700;color:var(--text);margin:1.5rem 0 0.5rem;}
+.blog-body p{margin-bottom:1rem;}
+.blog-body ul{padding-left:1.25rem;margin-bottom:1rem;}
+.blog-body li{margin-bottom:0.4rem;}
+.blog-body strong{color:var(--text);font-weight:600;}
+.news-sidebar-cats .s-lesson{cursor:pointer;}
+.news-sidebar-cats .s-lesson.active .s-dot{background:var(--gold);}
+@media(max-width:540px){.blog-grid{grid-template-columns:1fr;}.stats-row{grid-template-columns:1fr 1fr;}.phase-progress{grid-template-columns:repeat(3,1fr);}.mc-grid{grid-template-columns:1fr;}}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  .sidebar{position:fixed;top:60px;left:0;bottom:0;z-index:160;transform:translateX(-100%);}
+  .sidebar.open{transform:translateX(0);}
+  .sidebar-toggle{display:flex;}
+  .progress-bar-nav,.progress-pct{display:none;}
+  .nav-user{display:none;}
+}
+@media(max-width:768px){
+  nav{padding:0 1rem;gap:0.5rem;}
+  .nav-name{display:none;}
+  .prog-tab{padding:5px 9px;font-size:0.65rem;}
+  .main-content{padding:1rem 0.875rem;}
+  .welcome-title{font-size:1.5rem;}
+  .dash-header{margin-bottom:1.125rem;}
+  .stats-row{grid-template-columns:repeat(2,1fr);gap:0.6rem;margin-bottom:1rem;}
+  .stat-card{padding:0.75rem;}
+  .stat-card-value{font-size:1.5rem;}
+  .phase-progress{grid-template-columns:repeat(2,1fr);gap:0.6rem;}
+  .ring-container{width:54px;height:54px;}
+  .week-days{gap:0.2rem;}
+  .day-circle{max-width:34px;}
+  .day-name{font-size:0.46rem;}
+  .today-hdr{flex-direction:column;align-items:flex-start;gap:0.4rem;}
+  .today-body{padding:0.875rem 1rem;}
+  .today-footer{padding:0.75rem 1rem;gap:0.5rem;flex-wrap:wrap;}
+  .btn-complete{flex:1;min-width:120px;justify-content:center;min-height:44px;padding:10px 14px;}
+  .btn-next{min-height:44px;padding:10px 14px;}
+  .notes-inner{padding:0.875rem;}
+  .payment-gate{padding:1.5rem 1rem;margin:1rem 0;}
+  .gate-title{font-size:1.4rem;}
+  .gate-actions{flex-direction:column;align-items:stretch;}
+  .btn-pay,.btn-outline{width:100%;justify-content:center;padding:13px;}
+  .mc-grid{grid-template-columns:1fr;}
+  .blog-grid{grid-template-columns:1fr;}
+  .blog-featured{padding:1.25rem 1rem;}
+  .blog-featured-title{font-size:1.3rem;}
+  .blog-detail-panel{padding:1.25rem 1rem;}
+  .blog-detail-header{flex-direction:column-reverse;gap:0.6rem;}
+  .blog-close-btn{align-self:flex-end;}
+  .blog-detail-title{font-size:1.4rem;}
+  .blog-body{font-size:0.84rem;}
+  .blog-filter{padding:5px 10px;font-size:0.68rem;}
+  footer{padding:1rem 0.875rem;}
+  .footer-inner{flex-direction:column;gap:0.5rem;align-items:flex-start;}
+}
+@media(max-width:430px){
+  nav{padding:0 0.75rem;height:56px;gap:0.4rem;}
+  .nav-logo-svg{width:28px !important;height:28px !important;}
+  .app-layout{min-height:calc(100vh - 56px);}
+  .sidebar{top:56px;height:calc(100vh - 56px);}
+  .main-content{padding:0.875rem 0.75rem;}
+  .welcome-title{font-size:1.25rem;}
+  .welcome-sub{font-size:0.74rem;}
+  .stats-row{grid-template-columns:repeat(2,1fr);gap:0.5rem;}
+  .stat-card-value{font-size:1.3rem;}
+  .stat-card-label{font-size:0.58rem;}
+  .phase-progress{grid-template-columns:repeat(2,1fr);gap:0.5rem;}
+  .ring-container{width:48px;height:48px;}
+  .phase-label{font-size:0.58rem;}
+  .phase-name{font-size:0.66rem;}
+  .today-title{font-size:1.15rem;}
+  .today-desc{font-size:0.78rem;}
+  .task-text{font-size:0.76rem;}
+  .notes-step{font-size:0.76rem;}
+  .module-title{font-size:0.82rem;}
+  .blog-featured{padding:1rem 0.875rem;}
+  .blog-featured-title{font-size:1.2rem;}
+  .blog-card{padding:1rem 0.875rem;}
+  .blog-filter-bar{gap:0.35rem;margin-bottom:1rem;}
+  .blog-filter{padding:4px 9px;font-size:0.63rem;}
+  .s-lesson{padding:9px 0.75rem 9px 1.1rem;}
+  .s-title{font-size:0.7rem;}
+  .sidebar-section-title{font-size:0.62rem;}
+}
+
+/* ── NOTIFICATION BELL ── */
+.notif-bell-wrap{position:relative;}
+.notif-bell-btn{background:transparent;border:1px solid var(--border);color:var(--text-muted);width:34px;height:34px;border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;transition:all 0.2s;flex-shrink:0;padding:0;line-height:1;}
+.notif-bell-btn:hover,.notif-bell-btn.active{border-color:var(--gold);color:var(--gold);background:var(--gold-dim);}
+.notif-badge{position:absolute;top:-5px;right:-5px;background:var(--gold);color:#0E0E10;min-width:16px;height:16px;border-radius:8px;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 3px;line-height:1;border:1.5px solid var(--bg);}
+.notif-dropdown{position:absolute;top:calc(100% + 10px);right:0;width:310px;background:var(--card-bg);border:1px solid var(--card-border);border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,0.45);z-index:500;display:none;overflow:hidden;animation:slideDown 0.2s ease;}
+@keyframes slideDown{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+.notif-dropdown.open{display:block;}
+.nd-header{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--bg3);}
+.nd-title{font-size:0.68rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--gold);}
+.nd-close{background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:15px;padding:2px 5px;line-height:1;}
+.nd-close:hover{color:var(--text);}
+.nd-item{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;gap:12px;}
+.nd-item:last-of-type{border-bottom:none;}
+.nd-icon{font-size:18px;flex-shrink:0;margin-top:2px;}
+.nd-body{}
+.nd-text{font-size:0.8rem;font-weight:600;color:var(--text);line-height:1.3;}
+.nd-when{font-size:0.68rem;color:var(--gold);margin-top:3px;font-weight:600;}
+.nd-note{font-size:0.67rem;color:var(--text-muted);margin-top:2px;}
+.nd-empty{padding:20px 16px;text-align:center;font-size:0.78rem;color:var(--text-muted);}
+.nd-enable{padding:12px 16px;background:var(--gold-dim);border-top:1px solid var(--gold-border);display:flex;flex-direction:column;gap:6px;}
+.nd-enable-text{font-size:0.72rem;color:var(--text-secondary);}
+.nd-enable-btn{background:var(--gold);color:#0E0E10;border:none;padding:7px 14px;border-radius:5px;font-family:inherit;font-size:0.72rem;font-weight:700;cursor:pointer;text-transform:uppercase;letter-spacing:0.06em;width:100%;transition:all 0.2s;}
+.nd-enable-btn:hover{opacity:0.88;}
+.nd-enabled-msg{padding:10px 16px;font-size:0.72rem;color:#5fd48a;border-top:1px solid var(--border);}
+</style>
+  <!-- Service Worker + PWA Install -->
+  <script>
+    if('serviceWorker' in navigator){
+      window.addEventListener('load',()=>{
+        navigator.serviceWorker.register('/sw.js')
+          .then(r=>console.log('SW registered',r.scope))
+          .catch(e=>console.warn('SW failed',e));
+      });
+    }
+  
+/* ══ NOTIFICATION BELL ══ */
+function toggleNotifDd(e){
+  e.stopPropagation();
+  const dd=document.getElementById('notifDd');
+  const btn=document.getElementById('notifBellBtn');
+  const open=dd.classList.toggle('open');
+  btn.classList.toggle('active',open);
+  if(open) buildNotifDd();
+}
+
+function buildNotifDd(){
+  const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const DAY=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const now=new Date();
+  const upcoming=CLASS_SCHEDULE.filter(s=>new Date(s.date+' '+s.time)>=now)
+    .sort((a,b)=>new Date(a.date)-new Date(b.date)).slice(0,4);
+
+  const items=upcoming.length ? upcoming.map(cls=>{
+    const d=new Date(cls.date);
+    const diff=Math.ceil((d-now)/(1000*60*60*24));
+    const when=diff<=0?'Today':diff===1?'Tomorrow':'In '+diff+' days — '+DAY[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()];
+    return '<div class="nd-item">'
+      +'<div class="nd-icon">📅</div>'
+      +'<div class="nd-body">'
+      +'<div class="nd-text">'+cls.title+'</div>'
+      +'<div class="nd-when">'+when+' · '+cls.time+' '+cls.tz+'</div>'
+      +'<div class="nd-note">'+cls.notes+'</div>'
+      +'</div></div>';
+  }).join('') : '<div class="nd-empty">No upcoming sessions scheduled.<br><small>Ask your admin to add classes.</small></div>';
+
+  const notifOn=localStorage.getItem('ams-notifs')==='1';
+  const notifRow=!notifOn&&('Notification' in window)
+    ? '<div class="nd-enable"><div class="nd-enable-text">Get browser reminders before each session</div><button class="nd-enable-btn" onclick="reqNotif()">🔔 Enable Reminders</button></div>'
+    : (notifOn ? '<div class="nd-enabled-msg">✓ Reminders enabled</div>' : '');
+
+  document.getElementById('notifDd').innerHTML=
+    '<div class="nd-header"><span class="nd-title">Upcoming Classes</span><button class="nd-close" onclick="closeNotifDd()">✕</button></div>'
+    +items+notifRow;
+}
+
+function closeNotifDd(){
+  document.getElementById('notifDd')?.classList.remove('open');
+  document.getElementById('notifBellBtn')?.classList.remove('active');
+}
+
+function updateNotifBadge(){
+  const now=new Date();
+  const count=CLASS_SCHEDULE.filter(s=>new Date(s.date+' '+s.time)>=now).length;
+  const badge=document.getElementById('notifBadge');
+  if(badge){badge.textContent=count;badge.style.display=count>0?'flex':'none';}
+}
+
+/* Close dropdown on outside click */
+document.addEventListener('click',function(e){
+  const dd=document.getElementById('notifDd');
+  const btn=document.getElementById('notifBellBtn');
+  if(dd&&dd.classList.contains('open')&&!dd.contains(e.target)&&e.target!==btn&&!btn.contains(e.target))
+    closeNotifDd();
+});
+
+</script>
+</head>
+<body>
+<nav>
+  <button class="sidebar-toggle" onclick="toggleSidebar()">☰</button>
+  <a href="index.html" class="nav-brand"><svg class="nav-logo-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="32" height="32" style="overflow:hidden;flex-shrink:0;border-radius:8px;"><rect width="100" height="100" rx="16" fill="#FFFFFF"/><rect x="3" y="3" width="94" height="94" rx="13" fill="none" stroke="#C9A84C" stroke-width="2.5" opacity="0.55"/><text x="50" y="67" font-family="Cormorant Garamond,Georgia,serif" font-style="italic" font-weight="700" font-size="52" fill="#C9A84C" text-anchor="middle">AI</text></svg></a>
+  <div class="nav-prog-tabs" id="navProgTabs"></div>
+  <div class="nav-right">
+    <div class="progress-bar-nav"><div class="progress-bar-fill" id="globalProgressBar" style="width:0%"></div></div>
+    <span class="progress-pct" id="globalProgressPct">0%</span>
+    <span class="nav-user"><strong id="navUserName">Guest</strong></span>
+    <div class="notif-bell-wrap">
+      <button class="notif-bell-btn" id="notifBellBtn" onclick="toggleNotifDd(event)" title="Class Schedule & Notifications">
+        🔔<span class="notif-badge" id="notifBadge">0</span>
+      </button>
+      <div class="notif-dropdown" id="notifDd"></div>
+    </div>
+    <button class="theme-cycle" id="themeCycle" type="button" onclick="cycleTheme()" aria-label="Change theme"><svg class="tc-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.1A8.5 8.5 0 1 1 9.9 3.5a6.6 6.6 0 0 0 10.6 10.6z"/></svg><svg class="tc-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="tc-auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
+    <button class="btn-logout" onclick="handleLogout()">Sign Out</button>
+  </div>
+</nav>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()" style="opacity:0;pointer-events:none;transition:opacity 0.3s;"></div>
+<div class="app-layout">
+  <aside class="sidebar" id="sidebar"><div id="sidebarInner"></div></aside>
+  <main class="main-content" id="mainContent"></main>
+</div>
+<footer class="ams-foot">
+  <p class="ams-foot-copy">© 2026 AI Made Simple School by Ona Services Ltd.</p>
+  <div class="ams-foot-nav" role="navigation" aria-label="Footer"><a href="index.html">Home</a><a href="programmes.html">Programmes</a><a href="about.html">About</a><a href="admin-login.html">Admin</a></div>
+</footer>
+<script src="ams-config.js"></script>
+<script src="sprint-config.js"></script>
+<script>
+
+/* ══ THEME ══ */
+function setTheme(m){localStorage.setItem('ams-theme',m);applyTheme(m);document.querySelectorAll('.theme-btn').forEach(b=>b.classList.remove('active'));const map={light:'themeLight',dark:'themeDark',system:'themeSystem'};document.getElementById(map[m])?.classList.add('active');}
+function applyTheme(m){const d=window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',m==='system'?(d?'dark':'light'):m);}
+(function(){const s=localStorage.getItem('ams-theme')||'dark';applyTheme(s);const map={light:'themeLight',dark:'themeDark',system:'themeSystem'};document.addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('.theme-btn').forEach(b=>b.classList.remove('active'));document.getElementById(map[s])?.classList.add('active');});})();
+
+/* ══ CURRICULUM (90 days with participant notes) ══ */
+/* Lessons are not in this file. loadCourse() asks the server, which sends only what this learner paid for. */
+let CUR=[],EXPERT_CUR=[];
+
+/* ══ MASTERCLASSES ══ */
+const MC=[
+{id:1,t:'AI Social Media & WhatsApp Lead Automations',dur:'3 Hours',desc:'Build a live AI pipeline that captures and follows up every social media and WhatsApp lead automatically.',
+ mods:[{n:'MOD 1',t:'Strategy & Planning',d:'45 min',c:'Define your trigger post, keyword, and target audience. Set up Meta Business Suite, connect Facebook Page and Instagram Professional account. Enable messaging permissions and note your Page ID.'},
+ {n:'MOD 2',t:'Instagram & Facebook Automation',d:'60 min',c:'Create ManyChat account and connect to Facebook Page + Instagram. Build comment-triggered automation: when someone comments your keyword → ManyChat sends DM automatically. Configure DM flow with 3–5 messages leading to your offer. Link to your OpenAI API key for dynamic responses.'},
+ {n:'MOD 3',t:'WhatsApp + CRM Integration',d:'75 min',c:'Set up WATI.io (WhatsApp Business API). Connect to Make.com. Build: WhatsApp message received → lead scored by OpenAI GPT → CRM updated → personalised follow-up drafted → sent within 2 minutes. Go live and test with a real message.'}]},
+{id:2,t:'AI Book Writing & Amazon KDP',dur:'3 Hours',desc:'From blank page to published author — write, format, and publish a book on Amazon KDP using AI.',
+ mods:[{n:'MOD 1',t:'Understanding AI Writing Tools',d:'15 min',c:'What AI does well: brainstorming, outlining, first drafts, rewriting. What it does NOT: fact verification, genuine emotion, consistent memory. Critical rule: verify every fact, statistic, date, and name before publishing.'},
+ {n:'MOD 2',t:'Choosing Your Tool & Setup',d:'20 min',c:'Claude.ai vs ChatGPT for book writing. Create workspace: Google Doc titled "My Book — Master Project File." Choose your topic (something you know more about than most people). Validate on Amazon: search topic, check similar books have reviews > 50 = proven market.'},
+ {n:'MOD 3',t:'Research & Outline',d:'30 min',c:'Use Perplexity AI for research (never for writing). Build 10-chapter outline with Claude using the RISE prompt. Each chapter: 1 core concept, 3 supporting points, 1 real-world example.'},
+ {n:'MOD 4',t:'Writing with AI',d:'45 min',c:'Chapter system: paste outline → Claude writes 800-word draft → read and edit for your voice → add personal story or example → repeat. Maintain consistent tone by referencing your first chapter when prompting subsequent ones.'},
+ {n:'MOD 5',t:'Formatting & Cover Design',d:'30 min',c:'KDP format: Word document, 6×9 inches, Times New Roman 12pt, 1-inch margins, page numbers. Cover: Canva KDP template (6×9). Generate background with MidJourney or Ideogram.'},
+ {n:'MOD 6',t:'Publishing on KDP',d:'20 min',c:'Create account at kdp.amazon.com. Enter title, subtitle, description. Upload interior Word doc and cover PDF. Price: $2.99 ebooks (70% royalty). Publish. Check live within 24–72 hours.'}]},
+{id:3,t:'Viral Short-Form Video Creation',dur:'3 Hours',desc:'Create high-performing TikTok, Reels, and YouTube Shorts — algorithm, scripting, filming, editing, growth.',
+ mods:[{n:'MOD 1',t:'Platform Algorithms & Virality',d:'30 min',c:'4 signals: Retention Rate (most important), Completion Rate, Engagement (shares/saves weighted highest), Content Identity. 5-part anatomy: Hook (0–3s), Promise (3–8s), Value Body, Emotional Trigger, CTA.'},
+ {n:'MOD 2',t:'Video Concept & Ideation',d:'20 min',c:'3 proven frameworks: Tutorial, Reaction/Opinion, Story. Generate 10 hook variations with ChatGPT. Test hooks on 3 people.'},
+ {n:'MOD 3',t:'Scripting & Storyboarding',d:'20 min',c:'Script structure: Hook → Promise → 3 value points (10 seconds each) → Emotional close → CTA. Write the full script even if speaking naturally.'},
+ {n:'MOD 4',t:'Filming Fundamentals',d:'20 min',c:'Setup: horizontal stabiliser or tripod, clean lens. Lighting: face a window or ring light. Audio: phone mic or lapel mic.'},
+ {n:'MOD 5',t:'Editing Techniques',d:'40 min',c:'CapCut workflow: Import → trim silences → auto-captions → background music (volume 20%) → b-roll overlays → export 1080p.'},
+ {n:'MOD 6',t:'Publishing, Growth & Analytics',d:'50 min',c:'Posting: 1 video/day for first 30 days. Best times: 6–10am and 7–11pm local. Respond to every comment in first 3 hours.'}]},
+{id:4,t:'AI Faceless YouTube Content Creation',dur:'3 Hours',desc:'Build a profitable YouTube channel without ever showing your face — niche, scripts, voiceover, editing, monetisation.',
+ mods:[{n:'MOD 1',t:'The Faceless YouTube Business Model',d:'20 min',c:'Income streams: AdSense, affiliate marketing, digital products, sponsorships. Monetisation threshold: 1,000 subscribers + 4,000 watch hours.'},
+ {n:'MOD 2',t:'Niche Selection & Channel Strategy',d:'20 min',c:'Niche criteria: 50,000+ monthly YouTube searches, monetisation potential, scriptable with AI. Use Google Trends Nigeria to find local keyword demand.'},
+ {n:'MOD 3',t:'AI-Powered Scriptwriting',d:'30 min',c:'Script structure (10 min = ~1,500 words): Hook question → Problem setup → 5 key points × 90 seconds each → Summary → CTA.'},
+ {n:'MOD 4',t:'Visuals, Stock Footage & Animation',d:'25 min',c:'Free stock: Pexels.com, Pixabay.com. AI b-roll: Pika Labs. Screen recordings: OBS Studio (free).'},
+ {n:'MOD 5',t:'AI Voiceover & Audio Production',d:'20 min',c:'ElevenLabs: "Will" (authoritative) or "Grace" (warm) for educational content. Join audio sections in Audacity or CapCut.'},
+ {n:'MOD 6',t:'Video Editing Fundamentals',d:'30 min',c:'CapCut desktop: Import voiceover → sync b-roll → lower-third text → background music (15% volume) → export 1080p 60fps.'},
+ {n:'MOD 7',t:'Thumbnail Design & YouTube SEO',d:'20 min',c:'Thumbnail formula: large face or bold text + contrast background + number or promise. SEO: keyword in title, first 2 sentences of description, and 5 tags.'},
+ {n:'MOD 8',t:'Uploading, Growth & Monetisation',d:'15 min',c:'Upload checklist: custom thumbnail · end screen · cards at 20%, 50%, 80% · description with keyword + 3 links.'}]},
+{id:5,t:'AI Resume & LinkedIn Makeovers',dur:'3 Hours',desc:'Transform CVs and LinkedIn profiles using AI to pass ATS systems and attract global remote opportunities.',
+ mods:[{n:'BLOCK 1',t:'Decoding the ATS Algorithm',d:'30 min',c:'ATS reads your resume like a scanner. 5 Rules: single-column layout, standard headings, standard fonts, save as .docx or text-based PDF, contact info in document body.'},
+ {n:'BLOCK 2',t:'Keyword Optimisation',d:'30 min',c:'Paste target job description into Claude → extract top 15 keywords. Integrate top 8 naturally into Experience and Skills sections. Use TealHQ for automated keyword matching.'},
+ {n:'BLOCK 3',t:'Achievement Rewriting',d:'30 min',c:'CAR formula: Context + Action + Result. Prompt: "Rewrite this job duty as a quantified achievement using CAR."'},
+ {n:'BLOCK 4',t:'LinkedIn Profile Optimisation',d:'30 min',c:'Optimise: Headline · About · Experience · Skills · Featured. Mirror optimised resume in Experience section.'},
+ {n:'BLOCK 5',t:'Application Strategy',d:'30 min',c:'Target 20 roles, not 200. Customise resume for each. Track in Notion.'},
+ {n:'BLOCK 6',t:'Interview Preparation',d:'30 min',c:'STAR method for behavioural questions. Use Claude to generate practice questions from the job description.'}]},
+{id:6,t:'Automated CRM & Lead Follow-ups',dur:'3 Hours',desc:'Build a fully automated lead capture and follow-up system — no manual chasing.',
+ mods:[{n:'MOD 1',t:'CRM Selection & Setup',d:'30 min',c:'GoHighLevel or HubSpot (free tier). Create pipeline stages: Lead → Contacted → Qualified → Proposal → Won/Lost. Connect to your website form.'},
+ {n:'MOD 2',t:'Lead Capture Automation',d:'45 min',c:'Make.com: form submitted → lead added to CRM → welcome email sent → owner notified. Test with a real submission.'},
+ {n:'MOD 3',t:'AI Follow-up Sequences',d:'45 min',c:'5-email sequence: Day 1 welcome, Day 3 value, Day 5 case study, Day 7 offer, Day 14 last chance. Claude writes each email from a brief.'},
+ {n:'MOD 4',t:'Lead Scoring & Prioritisation',d:'30 min',c:'Score leads by engagement (email opens, link clicks, page visits). Prioritise high scores for personal outreach.'},
+ {n:'MOD 5',t:'Reporting Dashboard',d:'30 min',c:'Google Looker Studio connected to CRM export. Track: leads by source, conversion rate per stage, revenue per pipeline.'}]},
+{id:7,t:'AI Business Proposals & Grants',dur:'6 Hours',desc:'Research, write, design, and submit winning business proposals and grant applications using AI.',
+ mods:[{n:'SESSION 1',t:'Research & Evidence',d:'90 min',c:'Research with Perplexity AI (never ChatGPT for facts). Verify every statistic before use. Build evidence base: problem statement data, target beneficiary profile, market size, comparable funded projects.'},
+ {n:'SESSION 2',t:'Proposal Structure & Drafting',d:'90 min',c:'Structure: Executive Summary → Problem Statement → Proposed Solution → Implementation Timeline → Evaluation Framework → Team & Credentials → Budget Narrative.'},
+ {n:'SESSION 3',t:'Pitch Deck & Visual Design',d:'60 min',c:'Gamma structure: Title → Problem → Solution → How it Works → Team → Impact → Budget → Ask. Use Canva for supporting infographics.'},
+ {n:'SESSION 4',t:'Review, Refine & Submit',d:'60 min',c:'Readability: Hemingway App — aim for Grade 8 reading level. Submission checklist: all attachments, word count, formatting, contact information.'}]},
+{id:8,t:'AI Data Analysis & Dashboards',dur:'Multi-Session',desc:'Analyse real datasets and build professional dashboards — no coding required.',
+ mods:[{n:'SESSION 1',t:'Data Preparation & Cleaning',d:'2 hrs',c:'5-stage pipeline: Extract → Clean → Transform → Analyse → Visualise. Upload 30 rows to Claude for cleaning plan. Build formulas in Google Sheets with AI.'},
+ {n:'SESSION 2',t:'Analysis & Pattern Detection',d:'2 hrs',c:'Julius AI (julius.ai): upload cleaned CSV. Ask for top insights, trends, and variance. Export charts as PNG for your dashboard.'},
+ {n:'SESSION 3',t:'Dashboard Building',d:'2 hrs',c:'Google Looker Studio (free): Connect Google Sheet. Add bar chart, line chart, scorecard tiles, geo map. Design: one KPI per scorecard, 2-colour palette max.'},
+ {n:'SESSION 4',t:'Presentation & Storytelling',d:'1 hr',c:'Data story structure: Situation → Complication → Resolution. Present in Gamma — one slide per key finding.'}]},
+{id:9,t:'AI E-Learning & Course Creation',dur:'3 Hours',desc:'Design, build, and sell a complete online course using AI — from concept to published and marketed.',
+ mods:[{n:'MOD 1',t:'Introduction to AI in E-Learning',d:'25 min',c:'Your job: knowledge, personal stories, niche, quality control. AI\'s job: curriculum and scripts, study guides, voiceover, AI avatar video, sales page and email sequences.'},
+ {n:'MOD 2',t:'AI Tools Overview & Setup',d:'25 min',c:'Tool stack: Claude (curriculum) · NotebookLM (research) · ElevenLabs (voiceover) · HeyGen (AI video) · Canva (slides) · Selar or Payhip (delivery).'},
+ {n:'MOD 3',t:'Planning Your Course',d:'30 min',c:'Validation prompt: "I want to create a course about [topic] for [audience]. Is there demand?" Build 6-module outline: each module = 1 core transformation.'},
+ {n:'MOD 4',t:'Content Creation with AI',d:'35 min',c:'Lesson script prompt: "Write a 500-word lesson script for Module [X]. Learner will: [outcome]. Tone: conversational and encouraging."'},
+ {n:'MOD 5',t:'Production & Delivery',d:'30 min',c:'Recording options: Loom screen recording · Canva slides + ElevenLabs voiceover · HeyGen AI presenter. Upload to Selar or Payhip.'},
+ {n:'MOD 6',t:'Marketing & Launch',d:'25 min',c:'Sales page prompt: "Write a sales page for [course title] at ₦[price] for [audience]." Launch email sequence: Day 1 announce · Day 3 preview · Day 5 proof · Day 7 last chance.'}]}
+];
+
+
+/* ══ AI NEWS BLOG ══ */
+const BLOG_CATS=['all','AI Models','Tools & Apps','Business','Tutorials','Industry'];
+const BLOG_POSTS=[
+{id:1,cat:'AI Models',date:'May 2026',rt:'5 min read',featured:true,
+ title:`Claude 4 Redefines What AI Can Do for Your Business`,
+ excerpt:`Anthropic's Claude 4 family brings autonomous reasoning, real-time browsing, and multi-step task execution. Here's your practical guide to what's changed and how to leverage it.`,
+ body:`<p>When Anthropic released Claude 4, the shift was immediately clear. This wasn't a marginal improvement — it was a rethinking of what AI can do for you.</p>
+<h3>What's Actually New</h3><p>Claude 4 introduced two major capabilities: <strong>extended thinking</strong> (the model reasons through complex problems step by step) and <strong>agentic task execution</strong> (it can plan, use tools, and complete multi-step tasks autonomously).</p>
+<p>For entrepreneurs and knowledge workers, this means delegating genuine cognitive work — not just writing or summarising, but thinking through business problems and producing structured output.</p>
+<h3>What This Means in Practice</h3><ul><li><strong>Business proposals:</strong> Claude 4 can research, draft, and refine a complete proposal in one session</li><li><strong>Data analysis:</strong> Feed it a spreadsheet and ask for strategic insights — not just summaries</li><li><strong>Automation planning:</strong> Describe your workflow and it designs the automation architecture</li></ul>
+<h3>The Takeaway</h3><p>Claude 4 rewards people who know how to direct AI effectively. The gap between AI-literate and AI-naive professionals has never been wider.</p>`},
+
+{id:2,cat:'Tools & Apps',date:'May 2026',rt:'4 min read',featured:false,
+ title:`The 7 AI Tools Every Nigerian Entrepreneur Needs in 2026`,
+ excerpt:`From content creation to client automation, these tools are transforming how Africa's fastest-growing businesses operate — most under $20/month.`,
+ body:`<p>The democratisation of AI tools has created an unprecedented opportunity for entrepreneurs in Nigeria and across Africa.</p>
+<h3>The Essential 2026 Stack</h3><ul><li><strong>Claude (Anthropic)</strong> — Best for nuanced business writing, proposals, and strategic thinking.</li><li><strong>Perplexity AI</strong> — Real-time, cited research without hallucination risk.</li><li><strong>Canva AI</strong> — Magic Design and AI image generation for professional visuals.</li><li><strong>ElevenLabs</strong> — Natural-sounding voiceovers in seconds.</li><li><strong>Make.com</strong> — Connect your tools without code. One automation can save 5-10 hours/week.</li><li><strong>Gamma</strong> — AI-generated pitch decks in minutes.</li><li><strong>Julius AI</strong> — Upload a spreadsheet, get insights instantly.</li></ul>
+<h3>The Winning Combination</h3><p>Claude drafts the content strategy, Canva produces visuals, Make.com distributes it, ElevenLabs narrates the video version. A 4-person team's output, solo.</p>`},
+
+{id:3,cat:'AI Models',date:'April 2026',rt:'6 min read',featured:false,
+ title:`GPT-5 vs Claude 4 vs Gemini 2.5: An Honest Comparison`,
+ excerpt:`Three flagship models, three very different strengths. We break down which wins for writing, coding, analysis, and real-world business use.`,
+ body:`<p>The AI model wars have reached a point where all three leading models are genuinely capable. The question is no longer which is best but which is best for your use case.</p>
+<h3>For Business Writing — Claude 4 Wins</h3><p>Claude's writing is consistently the most natural and contextually aware. For proposals, reports, and marketing copy, Claude 4 requires the least editing.</p>
+<h3>For Coding — GPT-5 Edge</h3><p>GPT-5 has a slight edge for complex multi-file code projects. Claude 4 excels at code explanation and debugging.</p>
+<h3>For Research — Gemini 2.5 Pro</h3><p>Gemini's deep integration with Google Search gives it a factual advantage for queries requiring current information.</p>
+<h3>The Recommendation</h3><p>For writing, automation, and business development: Claude 4. Use Perplexity for research, Claude for creation, Make.com to automate the workflow.</p>`},
+
+{id:4,cat:'Industry',date:'April 2026',rt:'4 min read',featured:false,
+ title:`Remote Work + AI: The 2026 Global Hiring Report`,
+ excerpt:`Remote hiring is up 34% in 2026. AI-skilled candidates command 40-65% salary premiums. Here's where the opportunities are concentrated.`,
+ body:`<p>The remote work market in 2026 looks significantly different from 2023. AI-skilled workers who deliver 3-5x the output of traditional hires are commanding premium salaries globally.</p>
+<h3>The Numbers That Matter</h3><ul><li>Remote job postings up 34% year-on-year globally</li><li>AI prompt engineering roles: $45,000-$95,000/year remotely</li><li>Nigerian remote workers on Toptal, Upwork earning $28-$65/hour for AI-assisted services</li></ul>
+<h3>What Employers Actually Want</h3><p>The most common 2026 screening criteria: demonstrated AI tool proficiency, measurable output examples, and a clear explanation of your AI workflow. A portfolio showing AI-enhanced deliverables beats a traditional CV every time.</p>`},
+
+{id:5,cat:'Business',date:'March 2026',rt:'7 min read',featured:false,
+ title:`How to Build a N1M/Month Business with AI Skills`,
+ excerpt:`Five AI-powered income streams that Nigerian entrepreneurs are using to cross the million-naira monthly revenue threshold consistently in 2026.`,
+ body:`<p>A N1,000,000 monthly revenue target sounds ambitious until you map the arithmetic. At N200,000 per client, you need 5 clients. At N500,000 per project, you need 2.</p>
+<h3>Stream 1: AI Content Retainers (N150k-N350k/month per client)</h3><p>An AI-powered content workflow lets you serve 4-6 clients simultaneously.</p>
+<h3>Stream 2: AI Automation Setup (N300k-N800k per project)</h3><p>A single Make.com workflow transforms an SME's operations. Add a monthly maintenance retainer of N50k-N100k.</p>
+<h3>Stream 3: Corporate AI Training (N50k per seat)</h3><p>A 3-hour masterclass to a company of 20 staff at N50k/seat = N1,000,000 for a single day's work.</p>
+<h3>Stream 4: Digital Products (passive)</h3><p>E-books, prompt packs, and mini-courses on Selar. 50 units/month at N5,000 = N250,000 passive income.</p>
+<h3>Stream 5: AI Consulting (N500k-N2M per engagement)</h3><p>Strategy consulting for businesses integrating AI. Typically begins after 6-12 months of client work.</p>`},
+
+{id:6,cat:'Tutorials',date:'March 2026',rt:'6 min read',featured:false,
+ title:`Prompt Engineering in 2026: What Still Works`,
+ excerpt:`With longer context windows and smarter models, the rules of effective prompting have evolved. Here's the updated framework that gets consistent results.`,
+ body:`<p>Prompt engineering has matured from a niche skill into foundational business literacy. Many 2023 tips are now outdated.</p>
+<h3>What Still Works</h3><p><strong>Role + Context + Task + Format (RCTF).</strong> This structure consistently outperforms casual prompts. Negative constraints also work well — telling the model what NOT to do is often more effective than specifying what to do.</p>
+<p><strong>Examples (few-shot prompting).</strong> Showing one or two examples of the output format you want dramatically improves consistency.</p>
+<h3>What No Longer Works</h3><p>Magic words like "Think step by step" are now unnecessary — modern models reason automatically. Extremely long system prompts also perform worse than concise, precise instructions.</p>
+<h3>The 2026 Principle</h3><p>Write prompts the way you would brief a highly intelligent, literal colleague who has no background in your project. Be specific, be concrete, give examples, specify the exact format you need.</p>`},
+
+{id:7,cat:'Tools & Apps',date:'February 2026',rt:'5 min read',featured:false,
+ title:`AI Video in 2026: Sora 2, Veo 3, and What Actually Works`,
+ excerpt:`Text-to-video has matured into a legitimate production tool. Here's the current landscape and how creators are monetising it in 2026.`,
+ body:`<p>The AI video landscape in 2026 is both more powerful and more practical than anyone predicted.</p>
+<h3>The Current Landscape</h3><ul><li><strong>Sora 2 (OpenAI):</strong> Best for cinematic short clips and brand videos. $30/month Pro plan.</li><li><strong>Veo 3 (Google):</strong> Strongest for longer, more coherent sequences with consistent characters.</li><li><strong>Pika 2.0:</strong> Most practical for social media creators. Fast, easy to use.</li><li><strong>HeyGen:</strong> Leader for AI avatar videos and course creation content.</li></ul>
+<h3>How Creators Are Monetising It</h3><ul><li>Faceless YouTube channels using AI b-roll + ElevenLabs narration</li><li>Social media agencies offering AI video packages to SMEs</li><li>Real estate agencies using Sora 2 for property walkthroughs</li></ul>
+<h3>The Honest Assessment</h3><p>AI video still requires a strong script and clear creative direction. It amplifies good ideas — it does not replace them.</p>`},
+
+{id:8,cat:'Industry',date:'February 2026',rt:'5 min read',featured:false,
+ title:`AI Agents Are Here: What They Mean for Your Business`,
+ excerpt:`Autonomous AI agents that plan, browse, code and execute multi-step tasks are no longer experimental. Here's how businesses are deploying them today.`,
+ body:`<p>In 2024, AI agents was a buzzword. In 2026, they are deployed production systems in thousands of businesses.</p>
+<h3>What an AI Agent Actually Is</h3><p>An AI model given access to tools (web browser, code execution, APIs) and the ability to plan multi-step tasks without human input at each step. Example: Research the top 10 competitors, compile a comparison table, and write a positioning brief. A capable agent completes this in 8-12 minutes. Manually, it would take 4-6 hours.</p>
+<h3>Practical Business Applications</h3><ul><li><strong>Lead research:</strong> Agent researches a prospect and drafts a personalised outreach email</li><li><strong>Content pipeline:</strong> Research, outline, draft, format, schedule — executed automatically</li><li><strong>Financial monitoring:</strong> Checks weekly metrics and generates a board report</li></ul>
+<h3>How to Start Today</h3><p>Claude.ai Projects and Make.com AI scenarios provide agent-like capabilities with no coding required. Start with one weekly business workflow you repeat and ask: could an AI agent handle the research and first-draft phases?</p>`}
+];
+
+/* ══ STATE ══ */
+let ST={currentDay:1,completedDays:[],sprintDay:1,sprintDone:[],sprintTrack:null,sprintStart:null,sprintFast:false,streak:0,lastEngaged:null,timerRunning:false,timerSeconds:0,timerInterval:null,currentProg:'expert',currentArticle:null,newsFilter:'all'};
+function loadSt(){const s=localStorage.getItem('ams-progress');if(s){const p=JSON.parse(s);ST={...ST,...p};}}
+function saveSt(){localStorage.setItem('ams-progress',JSON.stringify(ST));}
+function getSession(){return JSON.parse(localStorage.getItem('ams-session')||'null');}
+function saveSession(d){localStorage.setItem('ams-session',JSON.stringify(d));}
+
+/* ══ ACCESS HELPERS ══ */
+function getAcc(){const s=getSession();return s?.access||{};}
+function isDemo(){return getSession()?.demo===true;}
+function hasExpertMonth(m){return getAcc().expert?.months?.includes(m)||isDemo();}
+function hasM2MPhase(p){return getAcc().m2m?.phases?.includes(p)||(isDemo()&&p===1);}
+/* hasMC always false — all Masterclass content is locked; visible but purchase-only */
+function hasMC(){return false;}
+function isUnlocked(lesson){
+  // Demo: Day 1 only
+  if(isDemo()) return lesson.d===1;
+  const p=ST.currentProg;
+  if(p==='expert') return hasExpertMonth(lesson.mo);
+  if(p==='m2m') return hasM2MPhase(lesson.ph);
+  return false;
+}
+
+/* ══ TRACKS ══
+   AI Expert User = 12 weeks (60 lessons): Weeks 1-4 shared with Mastery to Money, Weeks 5-12 its own (EXPERT_CUR).
+   AI Mastery to Money = 18 weeks (90 lessons): CUR. */
+function getCur(){return ST.currentProg==='expert'?EXPERT_CUR:CUR;}
+function totalDays(){return getCur().length;}
+function clampDay(){const t=totalDays();if(ST.currentDay>t)ST.currentDay=t;if(!ST.currentDay||ST.currentDay<1)ST.currentDay=1;}
+function trackGroups(){
+  return ST.currentProg==='m2m'?
+    [{n:1,key:'ph',lbl:'PHASE',nm:'Foundations',sub:'Text · Image · Productivity · Audio/Video',s:1,e:30},
+     {n:2,key:'ph',lbl:'PHASE',nm:'Business',sub:'Freelancing · Clipping · Automation · Chatbots',s:31,e:60},
+     {n:3,key:'ph',lbl:'PHASE',nm:'Mastery',sub:'Agency · SaaS · Systems · Scale',s:61,e:90}]:
+    [{n:1,key:'mo',lbl:'MONTH',nm:'Foundations',sub:'Prompting · Image AI · Productivity · Audio & Video',s:1,e:20},
+     {n:2,key:'mo',lbl:'MONTH',nm:'Business integration',sub:'Marketing · Research & Data · Automation · Websites',s:21,e:40},
+     {n:3,key:'mo',lbl:'MONTH',nm:'Advanced mastery',sub:'AI Video · Learning with AI · Life Admin · Capstone',s:41,e:60}];
+}
+
+/* ══ 30-DAY PROFESSIONAL AI SPRINT ══
+   Content: window.AMS_SPRINT, filled by loadCourse(). Access: session.access.sprint.
+   Days unlock one per day from the learner's first visit, unless they switch on fast-track. */
+const SPRINT_ORDER=['ops','pm','sales','creative','biz','student'];
+const SPRINT_WEEKS=[{n:1,nm:'Foundations',s:1,e:7},{n:2,nm:'Your track',s:8,e:14},{n:3,nm:'Power tools',s:15,e:21},{n:4,nm:'Make it stick',s:22,e:30}];
+function hasSprint(){return !!getAcc().sprint||isDemo();}
+function sprintData(){return window.AMS_SPRINT||null;}
+function sprintTrack(){const S=sprintData();let t=ST.sprintTrack;if(!t){try{t=localStorage.getItem('ams-sprint-track');}catch(e){}}return S&&S.tracks[t]?t:null;}
+function sprintFill(txt,tr){return String(txt).replace(/\{(\w+)\}/g,(m,k)=>tr[k]!=null?tr[k]:m);}
+function sprintLesson(d){const S=sprintData();const t=sprintTrack()||'ops';return (d>=8&&d<=12)?S.trackDays[t][d]:S.days[d];}
+function sprintDaysOpen(){
+  if(isDemo()) return 1;
+  if(ST.sprintFast) return 30;
+  if(!ST.sprintStart){ST.sprintStart=(getSession()&&getSession().startedAt)||new Date().toISOString();saveSt();}
+  const days=Math.floor((Date.now()-new Date(ST.sprintStart).getTime())/86400000);
+  return Math.min(30,Math.max(1,days+1));
+}
+function sprintUnlocked(d){return hasSprint()&&d<=sprintDaysOpen();}
+function sprintDone(){return ST.sprintDone||(ST.sprintDone=[]);}
+function setSprintTrack(t){ST.sprintTrack=t;try{localStorage.setItem('ams-sprint-track',t);}catch(e){}saveSt();buildSidebar();renderMain();}
+function setSprintFast(on){ST.sprintFast=!!on;saveSt();buildSidebar();renderMain();showToast(on?'Fast-track on: all 30 days unlocked.':'Daily unlocks on: one new day every 24 hours.');}
+function selectSprintDay(d){ST.sprintDay=d;saveSt();renderMain();buildSidebar();closeSidebar();window.scrollTo({top:0,behavior:'smooth'});}
+
+function buildSprintSidebar(c){
+  const S=sprintData();if(!S){c.innerHTML='';return;}
+  const cur=ST.sprintDay||1;
+  SPRINT_WEEKS.forEach((g,gi)=>{
+    const sec=document.createElement('div');
+    sec.className='sidebar-section'+((cur>=g.s&&cur<=g.e)||(!sprintTrack()&&gi===0)?' open':'');
+    let h='';
+    for(let d=g.s;d<=g.e;d++){
+      const l=sprintLesson(d);const u=sprintUnlocked(d);const done=sprintDone().includes(d);
+      h+=`<div class="s-lesson ${cur===d?'active':''} ${!u?'locked':''}" onclick="${u?`selectSprintDay(${d})`:''}"><div class="s-dot ${done?'done':cur===d?'cur':''}"></div><div class="s-title">Day ${d}: ${escH(l.t)}</div>${!u?'<span class="s-lock">🔒</span>':''}${done?'<span class="s-check">✓</span>':''}</div>`;
+    }
+    sec.innerHTML=`<div class="sidebar-section-hdr" onclick="this.parentElement.classList.toggle('open')"><span class="sidebar-section-title">Week ${g.n} — ${g.nm}</span><span class="sidebar-arrow">▼</span></div><div class="sidebar-lessons">${h}</div>`;
+    c.appendChild(sec);
+  });
+}
+
+function renderSprintTrackPicker(){
+  const S=sprintData();const cur=sprintTrack();
+  return `<div class="sp-picker">${SPRINT_ORDER.map(k=>{const t=S.tracks[k];return `<button type="button" class="sp-trk ${cur===k?'on':''}" onclick="setSprintTrack('${k}')" aria-pressed="${cur===k}"><span>${t.icon} ${escH(t.name)}</span><small>${escH(t.who)}</small></button>`;}).join('')}</div>`;
+}
+
+function renderSprintMain(main){
+  const S=sprintData();
+  if(!S){main.innerHTML='<div class="payment-gate"><div class="gate-title">Sprint content is loading</div><div class="gate-desc">Refresh the page. If this keeps happening, use “Clear cache &amp; reload” at the bottom of the home page.</div></div>';return;}
+  if(!hasSprint()){main.innerHTML=renderSprintGate();return;}
+  const track=sprintTrack();
+  if(!track){
+    main.innerHTML=`<div class="dash-header"><div class="welcome-tag">30-Day Professional AI Sprint</div><div class="welcome-title">Choose your track</div><div class="welcome-sub">Your daily prompts and Week 2 lessons are written for your field. You can change this later.</div></div>${renderSprintTrackPicker()}`;
+    return;
+  }
+  const tr=S.tracks[track];
+  const open=sprintDaysOpen();
+  let d=ST.sprintDay||1;if(d<1||d>30)d=1;ST.sprintDay=d;
+  const l=sprintLesson(d);const u=sprintUnlocked(d);const done=sprintDone().includes(d);
+  const doneN=sprintDone().filter(x=>x<=30).length;
+  const nudge=encodeURIComponent(`Hello AI Made Simple, please add me to the 30-Day AI Sprint daily WhatsApp nudges. My name: ${(getSession()?.name||'')}. My track: ${tr.name}.`);
+  const srcs=(l.src||[]).map(k=>S.src[k]).filter(Boolean);
+  const F=x=>escH(sprintFill(x,tr));
+  main.innerHTML=`
+    <div class="dash-header">
+      <div class="welcome-tag">30-Day Professional AI Sprint · ${tr.icon} ${escH(tr.name)}</div>
+      <div class="welcome-title" id="wTitle">Loading…</div>
+      <div class="welcome-sub">Day ${d} of 30 · ${doneN} days complete · ${Math.round(doneN/30*100)}% · ${ST.sprintFast?'fast-track on':`${open} of 30 days unlocked`}${getSession()&&getSession().validUntil?` · access until ${new Date(getSession().validUntil).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'Africa/Lagos'})}`:''}</div>
+    </div>
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-card-label">Today</div><div class="stat-card-value">${d}</div><div class="stat-card-sub">of 30 days</div></div>
+      <div class="stat-card"><div class="stat-card-label">Completed</div><div class="stat-card-value">${doneN}</div><div class="stat-card-sub">days done</div></div>
+      <div class="stat-card"><div class="stat-card-label">Unlocked</div><div class="stat-card-value">${open}</div><div class="stat-card-sub">${ST.sprintFast?'fast-track':'1 new day daily'}</div></div>
+      <div class="stat-card"><div class="stat-card-label">Your goal</div><div class="stat-card-value" style="font-size:.95rem;line-height:1.3">${escH(tr.win)}</div></div>
+    </div>
+    <div class="today-card">
+      <div class="today-hdr"><span class="today-label">Today's Sprint Lesson</span>
+        <div class="timer-wrap"><span>Session:</span><span class="timer-display" id="tmr">00:00</span><button id="tBtn" class="timer-btn" onclick="toggleTimer()">Start</button></div></div>
+      <div class="today-body">${u?`
+        <div class="today-day">DAY ${d} OF 30 — WEEK ${l.w}${d>=8&&d<=12?' — '+escH(tr.name.toUpperCase()):''}</div>
+        <div class="today-title">${escH(l.t)}</div>
+        <div class="tool-badge">🔧 ${escH(l.tool)}</div>
+        ${l.vid?`<div class="sp-video"><video controls playsinline preload="none" poster="${l.vid}.jpg" src="${l.mp4||l.vid+'.mp4'}"></video><div class="sp-vcap">📺 Video class · about 1 minute · sound on</div></div>`:''}
+        <div class="sp-win"><span>Today's win</span>${F(l.win||l.t)}</div>
+        ${l.why?`<p class="sp-why">${F(l.why)}</p>`:''}
+        <div class="sp-block"><div class="sp-k"><b>15 min</b> Do it now</div><ol class="sp-steps">${(l.do||l.steps).map(x=>`<li>${F(x)}</li>`).join('')}</ol>
+          <div class="deep-prompt"><div class="deep-prompt-hd"><span class="deep-k">✍️ Your prompt for today</span><button type="button" class="deep-copy" onclick="copyPrompt(this)">Copy prompt</button></div><pre>${F(l.prompt)}</pre><div class="deep-fine">Replace anything in [square brackets] with your real details.</div></div></div>
+        <div class="sp-block"><div class="sp-k"><b>10 min</b> Use it on real work</div><p>${F(l.task||l.apply)}</p>${l.proof?`<div class="sp-proof">📁 <b>Save for your portfolio:</b> ${F(l.proof)}</div>`:''}</div>
+        <div class="deep-watch"><b>Watch out:</b> ${F(l.warn||l.watch)}</div>
+        ${l.win?`<details class="sp-more"><summary>More detail (optional reading)</summary><p>${F(l.concept)}</p><ol class="sp-steps">${l.steps.map(x=>`<li>${F(x)}</li>`).join('')}</ol><p><b>Real work idea:</b> ${F(l.apply)}</p><p><b>Also watch out:</b> ${F(l.watch)}</p></details>`:''}
+        ${srcs.length?`<div class="deep-src"><div class="deep-k">📚 Go deeper · free courses from OpenAI and Anthropic</div><ul>${srcs.map(x=>`<li><a href="${x.u}" target="_blank" rel="noopener">${escH(x.t)} ↗</a><span>${escH(x.by)}</span></li>`).join('')}</ul><div class="deep-fine">Lessons are written by AI Made Simple and draw on free material from OpenAI and Anthropic. Neither company endorses this course.</div></div>`:''}`
+      :`<div style="text-align:center;padding:2rem 0;"><div style="font-size:2.5rem;margin-bottom:.75rem">⏳</div><div style="font-family:'Cormorant Garamond',serif;font-size:1.25rem;font-weight:700;color:var(--text);margin-bottom:.5rem">Day ${d} unlocks ${d-open===1?'tomorrow':'in '+(d-open)+' days'}</div><div style="font-size:.83rem;color:var(--text-secondary);max-width:360px;margin:0 auto 1rem">One new lesson opens every 24 hours so the habit sticks. In a hurry? Switch on fast-track below.</div><button class="btn-next" onclick="setSprintFast(true)">Unlock all 30 days</button></div>`}
+      </div>
+      ${u?`<div class="today-footer"><button class="btn-complete ${done?'done':''}" onclick="markSprintDone()" ${done?'disabled':''}>${done?'✓ Completed':'✓ Mark as Complete'}</button><button class="btn-next" onclick="selectSprintDay(${Math.max(1,d-1)})">← Prev</button><button class="btn-next" onclick="selectSprintDay(${Math.min(30,d+1)})">Next →</button></div>`:''}
+    </div>
+    <div class="sp-tools">
+      <a class="sp-wa" href="https://wa.me/2347033134979?text=${nudge}" target="_blank" rel="noopener">💬 Get the daily WhatsApp nudge</a>
+      <label class="sp-fast"><input type="checkbox" ${ST.sprintFast?'checked':''} onchange="setSprintFast(this.checked)"> Fast-track: unlock all 30 days</label>
+    </div>
+    <div class="modules-list"><div class="modules-label">Your 4 weeks</div>${SPRINT_WEEKS.map(g=>{const tot=g.e-g.s+1;const dn=sprintDone().filter(x=>x>=g.s&&x<=g.e).length;const pct=Math.round(dn/tot*100);const act=d>=g.s&&d<=g.e;
+      return `<div class="module-card" onclick="selectSprintDay(${g.s})"><div class="module-card-hdr"><span class="module-phase-tag">WEEK ${g.n} · DAYS ${g.s}–${g.e}</span><span class="module-status ${pct===100?'status-done':act?'status-active':'status-locked'}">${pct===100?'✓ Done':act?'● Active':'◦ '+dn+'/'+tot}</span></div><div class="module-title">Week ${g.n} — ${g.nm}</div><div class="module-bar"><div class="module-bar-fill" style="width:${pct}%"></div></div></div>`;}).join('')}</div>
+    <div class="modules-list"><div class="modules-label">Your track</div>${renderSprintTrackPicker()}</div>
+    <div class="sp-next"><b>Finished the Sprint?</b> Go deeper with <a href="programmes.html#programs">AI Expert User</a> (₦25,000/month, 12 weeks) or learn to earn with <a href="programmes.html#programs">AI Mastery to Money</a> (₦50,000/month).</div>`;
+  setGreeting();
+  const pb=document.getElementById('globalProgressBar');if(pb)pb.style.width=Math.round(doneN/30*100)+'%';
+  const pp=document.getElementById('globalProgressPct');if(pp)pp.textContent=Math.round(doneN/30*100)+'%';
+}
+function markSprintDone(){
+  const d=ST.sprintDay||1;if(sprintDone().includes(d))return;
+  sprintDone().push(d);
+  const today=new Date().toDateString();const yesterday=new Date(Date.now()-86400000).toDateString();
+  ST.streak=ST.lastEngaged===yesterday?(ST.streak||0)+1:(ST.lastEngaged===today?(ST.streak||1):1);ST.lastEngaged=today;
+  if(d<30&&sprintUnlocked(d+1))ST.sprintDay=d+1;
+  saveSt();if(ST.timerRunning)toggleTimer();
+  showToast(d===30?'Sprint complete! 🎓 Send your portfolio on WhatsApp for your certificate.':`Day ${d} complete! 🎉`);renderMain();buildSidebar();
+}
+function renderSprintGate(){
+  return `<div class="payment-gate"><div class="gate-icon">🚀</div><div class="gate-title">Unlock the 30-Day AI Sprint</div><div class="gate-desc">₦10,000 once for 30 days of daily lessons for your field. Try Day 1 free first if you like.</div><div class="gate-actions"><a href="${(window.AMS_SPRINT_CFG||{}).payUrl||'https://paystack.shop/pay/47k86yk7f2'}" target="_blank" rel="noopener" class="btn-pay">Pay ₦10,000 on Paystack ↗</a><a href="sprint-day1.html" class="btn-outline">Try Day 1 free</a></div><p style="font-size:.72rem;color:var(--text-muted);margin-top:1.5rem">Paid already? Send your receipt and track on WhatsApp to get your access code.</p></div>`;
+}
+
+function groupUnlocked(g){return g.key==='ph'?hasM2MPhase(g.n):hasExpertMonth(g.n);}
+
+/* ══ THEME ══ */
+function setTheme(m){localStorage.setItem('ams-theme',m);applyTheme(m);document.querySelectorAll('.theme-btn').forEach(b=>b.classList.remove('active'));const map={light:'themeLight',dark:'themeDark',system:'themeSystem'};document.getElementById(map[m])?.classList.add('active');}
+function applyTheme(m){const d=window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',m==='system'?(d?'dark':'light'):m);}
+(function(){const s=localStorage.getItem('ams-theme')||'dark';applyTheme(s);const map={light:'themeLight',dark:'themeDark',system:'themeSystem'};document.addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('.theme-btn').forEach(b=>b.classList.remove('active'));document.getElementById(map[s])?.classList.add('active');});})();
+
+/* ══ SIDEBAR ══ */
+function toggleSidebar(){const s=document.getElementById('sidebar');const o=document.getElementById('sidebarOverlay');const op=s.classList.toggle('open');o.style.opacity=op?'1':'0';o.style.pointerEvents=op?'all':'none';}
+function closeSidebar(){const s=document.getElementById('sidebar');const o=document.getElementById('sidebarOverlay');s.classList.remove('open');o.style.opacity='0';o.style.pointerEvents='none';}
+
+function buildSidebar(){
+  const c=document.getElementById('sidebarInner');c.innerHTML='';
+  const p=ST.currentProg;
+  if(p==='masterclasses'){buildMCSidebar(c);return;}
+  if(p==='news'){buildNewsSidebar(c);return;}
+  if(p==='sprint'){buildSprintSidebar(c);return;}
+  clampDay();
+  const groups=trackGroups();
+  groups.forEach((g,gi)=>{
+    const sec=document.createElement('div');
+    sec.className='sidebar-section'+(gi===0?' open':'');
+    const lHTML=getCur().filter(l=>l.d>=g.s&&l.d<=g.e).map(l=>{
+      const u=isUnlocked(l);const done=ST.completedDays.includes(l.d);const cur=ST.currentDay===l.d;
+      return `<div class="s-lesson ${cur?'active':''} ${!u?'locked':''}" onclick="${u?`selectLesson(${l.d})`:''}">
+        <div class="s-dot ${done?'done':cur?'cur':''}"></div>
+        <div class="s-title">Day ${l.d}: ${l.t}</div>
+        ${!u?'<span class="s-lock">🔒</span>':''}
+        ${done?'<span class="s-check">✓</span>':''}
+      </div>`;
+    }).join('');
+    const gUnlocked=groupUnlocked(g);
+    const gTitle=`${g.lbl==='PHASE'?'Phase':'Month'} ${g.n} — ${g.nm}`;
+    sec.innerHTML=`<div class="sidebar-section-hdr" onclick="this.parentElement.classList.toggle('open')"><span class="sidebar-section-title">${gTitle}${!gUnlocked?' 🔒':''}</span><span class="sidebar-arrow">▼</span></div><div class="sidebar-lessons">${lHTML}</div>`;
+    c.appendChild(sec);
+  });
+}
+
+function selectLesson(day){ST.currentDay=day;saveSt();renderMain();buildSidebar();closeSidebar();}
+
+function buildMCSidebar(c){
+  const sec=document.createElement('div');sec.className='sidebar-section open';
+  const items=MC.map(mc=>`<div class="s-lesson locked">
+    <div class="s-dot"></div>
+    <div class="s-title">Class ${mc.id}: ${mc.t}</div>
+    <span class="s-lock">🔒</span>
+  </div>`).join('');
+  sec.innerHTML=`<div class="sidebar-section-hdr" onclick="this.parentElement.classList.toggle('open')"><span class="sidebar-section-title">AI Masterclass</span><span class="sidebar-arrow">▼</span></div><div class="sidebar-lessons">${items}</div>`;
+  c.appendChild(sec);
+}
+
+function buildNewsSidebar(c){
+  const cats=BLOG_CATS;
+  const catItems=cats.map(cat=>`<div class="s-lesson news-sidebar-cats ${ST.newsFilter===cat?'active':''}" onclick="filterNews('${cat}')">
+    <div class="s-dot ${ST.newsFilter===cat?'':''}"></div>
+    <div class="s-title">${cat==='all'?'All Articles':cat}</div>
+    <span style="font-size:0.68rem;color:var(--text-muted);">${cat==='all'?BLOG_POSTS.length:BLOG_POSTS.filter(p=>p.cat===cat).length}</span>
+  </div>`).join('');
+  const recentItems=BLOG_POSTS.slice(0,5).map(p=>`<div class="s-lesson" onclick="openArticle(${p.id})" style="cursor:pointer;">
+    <div class="s-dot"></div>
+    <div class="s-title" style="font-size:0.74rem;line-height:1.3;">${p.title}</div>
+  </div>`).join('');
+  const sec1=document.createElement('div');sec1.className='sidebar-section open';
+  sec1.innerHTML=`<div class="sidebar-section-hdr" onclick="this.parentElement.classList.toggle('open')"><span class="sidebar-section-title">Categories</span><span class="sidebar-arrow">▼</span></div><div class="sidebar-lessons">${catItems}</div>`;
+  const sec2=document.createElement('div');sec2.className='sidebar-section open';
+  sec2.innerHTML=`<div class="sidebar-section-hdr" onclick="this.parentElement.classList.toggle('open')"><span class="sidebar-section-title">Recent Posts</span><span class="sidebar-arrow">▼</span></div><div class="sidebar-lessons">${recentItems}</div>`;
+  c.appendChild(sec1);c.appendChild(sec2);
+}
+
+/* ══ PROG TABS ══ */
+function buildProgTabs(){
+  const c=document.getElementById('navProgTabs');
+  const acc=getAcc();
+  const tabs=[];
+  if(acc.sprint||isDemo()) tabs.push({id:'sprint',lbl:'🚀 30-Day AI Sprint'});
+  if(acc.expert?.months?.length||isDemo()) tabs.push({id:'expert',lbl:'AI Expert User'});
+  if(acc.m2m?.phases?.length||(isDemo())) tabs.push({id:'m2m',lbl:'AI Mastery to Money'});
+  tabs.push({id:'masterclasses',lbl:'AI Masterclass'});
+  tabs.push({id:'news',lbl:'📰 AI News'});
+  if(!tabs.length) tabs.push({id:'expert',lbl:'AI Expert User'});
+  c.innerHTML=tabs.map(t=>`<button class="prog-tab ${ST.currentProg===t.id?'active':''}" onclick="switchProg('${t.id}')">${t.lbl}</button>`).join('');
+}
+
+function switchProg(p){ST.currentProg=p;clampDay();saveSt();buildProgTabs();buildSidebar();renderMain();updateNotifBadge();}
+
+/* ══ MAIN RENDER ══ */
+function renderMain(){
+  const session=getSession();const acc=getAcc();const main=document.getElementById('mainContent');const p=ST.currentProg;
+  const hasSome=isDemo()||(p==='expert'&&acc.expert?.months?.length>0)||(p==='m2m'&&acc.m2m?.phases?.length>0);
+  if(p==='masterclasses'){renderMCMain(main);return;}
+  if(p==='news'){renderNewsMain(main);return;}
+  if(p==='sprint'){renderSprintMain(main);return;}
+  if(!hasSome){main.innerHTML=renderGate(p);return;}
+  clampDay();
+  const lesson=getCur().find(l=>l.d===ST.currentDay)||getCur()[0];
+  const u=isUnlocked(lesson);const done=ST.completedDays.includes(lesson.d);
+  main.innerHTML=`
+    ${!localStorage.getItem('ams-notifs')&&('Notification'in window)&&Notification.permission!=='granted'?`<div class="notif-bar" id="notifBar"><span class="notif-icon">🔔</span><span class="notif-text">Enable daily reminders to stay on track.</span><button class="btn-enable-notifs" onclick="reqNotif()">Enable</button><button class="notif-close" onclick="this.parentElement.remove()">✕</button></div>`:''}
+    <div class="dash-header">
+      <div class="welcome-tag">Learning Dashboard — ${p==='expert'?'AI Expert User':'AI Mastery to Money'}</div>
+      <div class="welcome-title" id="wTitle">Loading…</div>
+      <div class="welcome-sub" id="wSub"></div>
+    </div>
+    ${renderScheduleCard()}
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-card-label">Current Day</div><div class="stat-card-value" id="stDay">${ST.currentDay}</div><div class="stat-card-sub">of ${totalDays()} days</div></div>
+      <div class="stat-card"><div class="stat-card-label">Completed</div><div class="stat-card-value" id="stDone">${ST.completedDays.length}</div><div class="stat-card-sub">lessons done</div></div>
+      <div class="stat-card"><div class="stat-card-label">Streak</div><div class="stat-card-value" id="stStreak">${ST.streak||0}</div><div class="stat-card-sub">day streak 🔥</div></div>
+      <div class="stat-card"><div class="stat-card-label">Progress</div><div class="stat-card-value" id="stPct">0%</div><div class="stat-card-sub">overall</div></div>
+    </div>
+    <div class="week-tracker">
+      <div class="tracker-header"><span class="tracker-title">This Week</span><span class="streak-badge" id="sBadge">🔥 ${ST.streak||0}-day streak</span></div>
+      <div class="week-days" id="wkDays"></div>
+    </div>
+    <div class="phase-progress" id="phRings"></div>
+    <div class="today-card">
+      <div class="today-hdr">
+        <span class="today-label">Today's Lesson</span>
+        <div class="timer-wrap"><span>Session:</span><span class="timer-display" id="tmr">00:00</span><button id="tBtn" class="timer-btn" onclick="toggleTimer()">Start</button></div>
+      </div>
+      <div class="today-body">
+        ${u?renderLessonBody(lesson):`<div style="text-align:center;padding:2rem 0;"><div style="font-size:2.5rem;margin-bottom:.75rem">🔒</div><div style="font-family:'Cormorant Garamond',serif;font-size:1.25rem;font-weight:700;color:var(--text);margin-bottom:.5rem">This ${p==='m2m'?'Phase':'Month'} is Locked</div><div style="font-size:.83rem;color:var(--text-secondary);max-width:340px;margin:0 auto 1.5rem">Contact your admin to unlock, or choose a lesson from a ${p==='m2m'?'phase':'month'} you have access to.</div><a href="programmes.html#pricing" style="background:var(--gold);color:#0E0E10;text-decoration:none;padding:9px 22px;border-radius:5px;font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;">Upgrade Access →</a></div>`}
+      </div>
+      ${u?`<div class="today-footer"><button class="btn-complete ${done?'done':''}" id="mkDone" onclick="markDone()" ${done?'disabled':''}>${done?'✓ Completed':'✓ Mark as Complete'}</button><button class="btn-next" onclick="prevL()">← Prev</button><button class="btn-next" onclick="nextL()">Next →</button></div>`:''}
+    </div>
+    <div class="modules-list"><div class="modules-label">All Modules</div><div id="modCards"></div></div>
+  `;
+  updateStats();buildWeekTracker();buildPhaseRings();buildModCards();setGreeting();
+}
+
+function escH(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function renderLessonBody(l){
+  const notesHTML=l.notes?renderNotes(l.notes):'';
+  const ex=ST.currentProg==='expert';
+  const deep=l.deep||(window.AMS_DEEP||{})[l.d]||null;
+  const srcs=deep?(deep.src||[]).map(k=>(window.AMS_SRC||{})[k]).filter(Boolean):[];
+  return `<div class="today-day">DAY ${l.d} OF ${totalDays()} — ${ex?'MONTH '+l.mo:'PHASE '+l.ph} — WEEK ${l.w}</div>
+  <div class="today-title">${l.t}</div>
+  <div class="tool-badge">🔧 ${l.tool}</div>
+  <div class="today-desc">${ex?'Give it 30 focused minutes. Each lesson adds a skill you will use in your work and life.':'Stay focused for 30 minutes. Every session builds toward your income goal.'}</div>
+  ${deep?`<div class="deep-idea"><div class="deep-k">💡 Understand it first</div><p>${escH(deep.idea)}</p></div>`:''}
+  <div class="task-box"><div class="task-label">📋 Today's 30-Minute Task</div><div class="task-text">${l.task}</div></div>
+  ${deep&&deep.prompt?`<div class="deep-prompt"><div class="deep-prompt-hd"><span class="deep-k">✍️ Try this prompt</span><button type="button" class="deep-copy" onclick="copyPrompt(this)">Copy prompt</button></div><pre>${escH(deep.prompt)}</pre><div class="deep-fine">Replace anything in [square brackets] with your own details.</div></div>`:''}
+  ${deep&&deep.watch?`<div class="deep-watch"><b>Watch out:</b> ${escH(deep.watch)}</div>`:''}
+  <div style="font-size:.78rem;color:var(--text-muted);margin-bottom:.5rem;"><strong style="color:var(--gold);">${ex?'What you walk away with:':'Business Application:'}</strong> ${l.inc}</div>
+  ${notesHTML}
+  ${srcs.length?`<div class="deep-src"><div class="deep-k">📚 Go deeper · free material from Anthropic</div><ul>${srcs.map(x=>`<li><a href="${x.u}" target="_blank" rel="noopener">${escH(x.t)} ↗</a><span>${escH(x.by)}</span></li>`).join('')}</ul><div class="deep-fine">These links go to free courses and guides published by Anthropic, the company that makes Claude. The lesson explanations are written by AI Made Simple and draw on that guidance. Anthropic does not endorse this course.</div></div>`:''}`;
+}
+function copyPrompt(btn){
+  const t=btn.closest('.deep-prompt').querySelector('pre').innerText;
+  const done=()=>{btn.textContent='Copied ✓';setTimeout(()=>{btn.textContent='Copy prompt';},1800);};
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(done).catch(()=>fallbackCopy(t,done));}else fallbackCopy(t,done);
+}
+function fallbackCopy(t,done){const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy');done();}catch(e){showToast('Select the prompt text and copy it manually.');}a.remove();}
+
+function renderNotes(notes){
+  const html=notes.map(n=>{
+    if(n.s==='step') return `<div class="notes-step"><span class="step-arrow">→</span><div class="step-body">${n.x}</div></div>`;
+    if(n.s==='hl') return `<div class="notes-highlight">${n.x}</div>`;
+    if(n.s==='warn') return `<div class="notes-warn">⚠️ ${n.x}</div>`;
+    if(n.s==='tip') return `<div class="notes-tip">💡 ${n.x}</div>`;
+    if(n.s==='check') return `<ul class="notes-checklist">${n.x.map(i=>`<li>${i}</li>`).join('')}</ul>`;
+    return '';
+  }).join('');
+  return `<div class="notes-section"><button class="notes-toggle" onclick="toggleNotes(this)">📖 Participant Notes & Step-by-Step Guide <span class="narrow">▼</span></button><div class="notes-content"><div class="notes-inner">${html}</div></div></div>`;
+}
+
+function toggleNotes(btn){const c=btn.nextElementSibling;const o=c.classList.toggle('open');btn.classList.toggle('open',o);}
+
+/* ══ MASTERCLASSES ══ */
+function renderMCMain(main){
+  const cards=MC.map(mc=>{
+    const syllabusItems=mc.mods.map(m=>`<div class="mc-syllabus-item"><span>${m.n} — ${m.t} <span style="color:var(--text-muted);font-size:0.68rem;">(${m.d})</span></span></div>`).join('');
+    const syllabusHTML=`
+      <button class="mc-syllabus-toggle" onclick="toggleMCSyllabus(this)">
+        View Syllabus <span class="sarrow">▼</span>
+      </button>
+      <div class="mc-syllabus-list">
+        <div class="mc-syllabus-inner">${syllabusItems}</div>
+      </div>`;
+    return `<div class="mc-card locked">
+      <div class="mc-num">CLASS ${String(mc.id).padStart(2,'0')} · ${mc.dur}</div>
+      <div class="mc-name">${mc.t}</div>
+      <div class="mc-desc">${mc.desc}</div>
+      ${syllabusHTML}
+      <a href="https://paystack.shop/pay/aishortcourses" target="_blank" class="mc-upgrade-btn">🔒 Unlock This Class — ₦30,000 ↗</a>
+    </div>`;
+  }).join('');
+  main.innerHTML=`
+    <div class="dash-header">
+      <div class="welcome-tag">AI Masterclass</div>
+      <div class="welcome-title">Intensive Short Courses</div>
+      <div class="welcome-sub">2–3 hour deep dives into specialist AI skills. Preview the syllabus of any class below, then unlock to access full participant notes.</div>
+    </div>
+    <div class="mc-grid">${cards}</div>
+  `;
+}
+
+function toggleMCSyllabus(btn){
+  const list=btn.nextElementSibling;
+  const isOpen=list.classList.toggle('open');
+  btn.classList.toggle('open',isOpen);
+  document.querySelectorAll('.mc-syllabus-list.open').forEach(el=>{
+    if(el!==list){el.classList.remove('open');el.previousElementSibling.classList.remove('open');}
+  });
+  if(isOpen){list.classList.add('open');btn.classList.add('open');}
+}
+
+/* ══ AI NEWS BLOG ══ */
+function getCatClass(cat){const m={'Tools & Apps':'tools','Business':'business','Tutorials':'tutorials','Industry':'industry'};return m[cat]||'';}
+
+function renderNewsMain(main){
+  const filter=ST.newsFilter||'all';
+  const filtered=filter==='all'?BLOG_POSTS:BLOG_POSTS.filter(p=>p.cat===filter);
+  const featured=BLOG_POSTS.find(p=>p.featured);
+  const grid=filtered.filter(p=>!p.featured||filter!=='all');
+
+  const featuredHTML=filter==='all'&&featured?`
+    <div class="blog-featured" onclick="openArticle(${featured.id})">
+      <div class="blog-featured-meta">
+        <span class="blog-category ${getCatClass(featured.cat)}">${featured.cat}</span>
+        <span class="blog-date">${featured.date}</span>
+        <span class="blog-read-time">· ${featured.rt}</span>
+      </div>
+      <div class="blog-featured-title">${featured.title}</div>
+      <div class="blog-featured-excerpt">${featured.excerpt}</div>
+      <button class="blog-read-btn">Read Article →</button>
+    </div>`:'';
+
+  const cardsHTML=grid.map(p=>`
+    <div class="blog-card" onclick="openArticle(${p.id})">
+      <div class="blog-featured-meta" style="margin-bottom:0;">
+        <span class="blog-category ${getCatClass(p.cat)}">${p.cat}</span>
+      </div>
+      <div class="blog-card-title">${p.title}</div>
+      <div class="blog-card-excerpt">${p.excerpt}</div>
+      <div class="blog-card-footer">
+        <span class="blog-date">${p.date}</span>
+        <span class="blog-read-time">${p.rt}</span>
+      </div>
+    </div>`).join('');
+
+  const filterBar=BLOG_CATS.map(cat=>`<button class="blog-filter ${filter===cat?'active':''}" onclick="filterNews('${cat}')">${cat==='all'?'All':cat}</button>`).join('');
+
+  main.innerHTML=`
+    <div class="dash-header">
+      <div class="welcome-tag">AI News</div>
+      <div class="welcome-title">What's New in AI</div>
+      <div class="welcome-sub">Curated insights, tool updates, and strategies relevant to your AI journey — updated regularly.</div>
+    </div>
+    <div class="blog-detail-panel" id="blogDetail"></div>
+    <div class="blog-filter-bar">${filterBar}</div>
+    ${featuredHTML}
+    <div class="blog-grid">${cardsHTML}</div>`;
+
+  if(ST.currentArticle){openArticle(ST.currentArticle,false);}
+}
+
+function openArticle(id,scroll=true){
+  ST.currentArticle=id;
+  const post=BLOG_POSTS.find(p=>p.id===id);if(!post)return;
+  const detail=document.getElementById('blogDetail');if(!detail)return;
+  detail.className='blog-detail-panel visible';
+  detail.innerHTML=`
+    <div class="blog-detail-header">
+      <div>
+        <div class="blog-featured-meta" style="margin-bottom:0.6rem;">
+          <span class="blog-category ${getCatClass(post.cat)}">${post.cat}</span>
+          <span class="blog-date">${post.date}</span>
+          <span class="blog-read-time">· ${post.rt}</span>
+        </div>
+        <div class="blog-detail-title">${post.title}</div>
+      </div>
+      <button class="blog-close-btn" onclick="closeArticle()">✕ Close</button>
+    </div>
+    <div class="blog-body">${post.body}</div>`;
+  if(scroll)detail.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function closeArticle(){
+  ST.currentArticle=null;
+  const d=document.getElementById('blogDetail');
+  if(d){d.className='blog-detail-panel';d.innerHTML='';}
+}
+
+function filterNews(cat){
+  ST.newsFilter=cat;ST.currentArticle=null;
+  buildSidebar();renderMain();
+}
+
+/* ══ SCHEDULE / CALENDAR ══ */
+const CLASS_SCHEDULE=[
+  {title:'AI Expert User — Month 1 Kickoff',date:'2026-06-02',time:'7:00 PM',tz:'WAT',notes:'Live Zoom. Link sent via email.'},
+  {title:'AI Masterclass: Book Writing & Amazon KDP',date:'2026-06-09',time:'6:00 PM',tz:'WAT',notes:'Interactive workshop. WhatsApp group for link.'},
+  {title:'AI Expert User — Month 2 Kickoff',date:'2026-07-07',time:'7:00 PM',tz:'WAT',notes:'Live Zoom. Check email for link.'},
+  {title:'AI Mastery to Money — Cohort 7 Check-In',date:'2026-06-16',time:'7:00 PM',tz:'WAT',notes:'Live Q&A + accountability session.'},
+  {title:'AI Masterclass: Data Analysis & Dashboards',date:'2026-06-23',time:'6:00 PM',tz:'WAT',notes:'Hands-on workshop with datasets provided.'},
+];
+
+function getNextClass(){
+  const now=new Date();
+  const upcoming=CLASS_SCHEDULE.filter(s=>new Date(s.date+'T'+s.time.replace(' ','T'))>now);
+  upcoming.sort((a,b)=>new Date(a.date)-new Date(b.date));
+  return upcoming[0]||null;
+}
+
+function renderScheduleCard(){
+  const cls=getNextClass();
+  const now=new Date();
+  const dayNames=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const monthNames=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  // Today widget
+  const todayStr=`${dayNames[now.getDay()]} ${now.getDate()} ${monthNames[now.getMonth()]} ${now.getFullYear()}`;
+  const timeStr=now.toLocaleTimeString('en-NG',{hour:'2-digit',minute:'2-digit',hour12:true,timeZone:'Africa/Lagos'});
+  if(!cls) return `<div class="schedule-card"><div class="schedule-info"><div class="schedule-label">Today</div><div class="schedule-title">${todayStr}</div><div class="schedule-time">🕐 ${timeStr} WAT — No upcoming sessions scheduled</div></div></div>`;
+  const clsDate=new Date(cls.date);
+  const diffMs=clsDate-now;
+  const diffDays=Math.ceil(diffMs/(1000*60*60*24));
+  const countdown=diffDays<=0?'Today':diffDays===1?'Tomorrow':`${diffDays} days away`;
+  return `<div class="schedule-card">
+    <div class="schedule-date-block">
+      <div class="schedule-day-num">${clsDate.getDate()}</div>
+      <div class="schedule-day-name">${monthNames[clsDate.getMonth()]}</div>
+    </div>
+    <div class="schedule-divider"></div>
+    <div class="schedule-info">
+      <div class="schedule-label">Next Live Session</div>
+      <div class="schedule-title">${cls.title}</div>
+      <div class="schedule-time">🕐 ${cls.time} ${cls.tz} &nbsp;·&nbsp; 📅 ${dayNames[clsDate.getDay()]} ${clsDate.getDate()} ${monthNames[clsDate.getMonth()]}</div>
+      <div style="font-size:0.68rem;color:var(--text-muted);margin-top:2px;">ℹ ${cls.notes}</div>
+    </div>
+    <div class="schedule-countdown">
+      <div class="countdown-val">${countdown}</div>
+      <div class="countdown-lbl">${diffDays>1?'days remaining':''}</div>
+    </div>
+  </div>`;
+}
+
+/* ══ STATS ══ */
+function updateStats(){
+  const t=totalDays();const done=ST.completedDays.filter(d=>d<=t).length;const pct=Math.min(100,Math.round((done/t)*100));
+  const s=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
+  s('stDay',ST.currentDay);s('stDone',done);s('stStreak',ST.streak||0);s('stPct',pct+'%');
+  s('sBadge',`🔥 ${ST.streak||0}-day streak`);
+  const pb=document.getElementById('globalProgressBar');if(pb)pb.style.width=pct+'%';
+  const pp=document.getElementById('globalProgressPct');if(pp)pp.textContent=pct+'%';
+}
+
+function buildWeekTracker(){
+  const c=document.getElementById('wkDays');if(!c) return;
+  const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const today=new Date().getDay();const todayIdx=today===0?6:today-1;
+  c.innerHTML=days.map((d,i)=>{
+    const wStart=ST.currentDay-todayIdx+i;
+    const done=ST.completedDays.includes(wStart);const isToday=i===todayIdx;
+    return `<div class="day-circle ${done?'done':''} ${isToday?'today':''}"><span class="day-name">${d}</span></div>`;
+  }).join('');
+}
+
+function buildPhaseRings(){
+  const c=document.getElementById('phRings');if(!c) return;
+  const circ=188.5;
+  const groups=trackGroups().map(g=>({...g,lbl:g.lbl+' '+g.n}));
+  c.innerHTML=groups.map(g=>{
+    const total=g.e-g.s+1;const done=ST.completedDays.filter(d=>d>=g.s&&d<=g.e).length;const pct=Math.round((done/total)*100);const offset=circ-(pct/100)*circ;
+    return `<div class="phase-card"><div class="ring-container"><svg class="ring-svg" viewBox="0 0 70 70" width="60" height="60"><circle class="ring-bg" cx="35" cy="35" r="30"/><circle class="ring-fill" cx="35" cy="35" r="30" stroke-dasharray="${circ}" stroke-dashoffset="${offset}"/></svg><div class="ring-text">${pct}%</div></div><div class="phase-label">${g.lbl}</div><div class="phase-name">${g.nm}</div></div>`;
+  }).join('');
+}
+
+function buildModCards(){
+  const c=document.getElementById('modCards');if(!c) return;
+  const p=ST.currentProg;
+  const groups=trackGroups();
+  c.innerHTML=groups.map(g=>{
+    const total=g.e-g.s+1;const done=ST.completedDays.filter(d=>d>=g.s&&d<=g.e).length;const pct=Math.round((done/total)*100);
+    const unlocked=groupUnlocked(g);
+    const isActive=ST.currentDay>=g.s&&ST.currentDay<=g.e;const isDone=done===total;const locked=!unlocked;
+    return `<div class="module-card ${locked?'locked':''}" onclick="${locked?'':'selectLesson('+g.s+')'}">
+      <div class="module-card-hdr"><span class="module-phase-tag">${g.lbl} ${g.n} · DAYS ${g.s}–${g.e}</span><span class="module-status ${locked?'status-locked':isDone?'status-done':isActive?'status-active':'status-locked'}">${locked?'🔒 Locked':isDone?'✓ Done':isActive?'● Active':'◦ Upcoming'}</span></div>
+      <div class="module-title">${g.lbl==='PHASE'?'Phase':'Month'} ${g.n} — ${g.nm}</div><div class="module-sub">${g.sub}</div>
+      ${!locked?`<div class="module-bar"><div class="module-bar-fill" style="width:${pct}%"></div></div>`:''}
+    </div>`;
+  }).join('');
+}
+
+/* ══ ACTIONS ══ */
+function markDone(){
+  if(ST.completedDays.includes(ST.currentDay)) return;
+  ST.completedDays.push(ST.currentDay);
+  const today=new Date().toDateString();const yesterday=new Date(Date.now()-86400000).toDateString();
+  ST.streak=ST.lastEngaged===yesterday?(ST.streak||0)+1:1;ST.lastEngaged=today;
+  if(ST.currentDay<totalDays()) ST.currentDay++;
+  saveSt();if(ST.timerRunning)toggleTimer();
+  showToast(`Day ${ST.currentDay-1} complete! 🎉`);renderMain();buildSidebar();
+}
+
+function nextL(){if(ST.currentDay<totalDays()){ST.currentDay++;saveSt();renderMain();buildSidebar();}}
+function prevL(){if(ST.currentDay>1){ST.currentDay--;saveSt();renderMain();buildSidebar();}}
+
+function toggleTimer(){
+  const btn=document.getElementById('tBtn');if(!btn) return;
+  if(ST.timerRunning){clearInterval(ST.timerInterval);ST.timerRunning=false;btn.textContent='Resume';}
+  else{ST.timerRunning=true;btn.textContent='Pause';ST.timerInterval=setInterval(()=>{ST.timerSeconds++;const d=document.getElementById('tmr');if(d){const m=Math.floor(ST.timerSeconds/60).toString().padStart(2,'0');const s=(ST.timerSeconds%60).toString().padStart(2,'0');d.textContent=`${m}:${s}`;}if(ST.timerSeconds>=1800){clearInterval(ST.timerInterval);ST.timerRunning=false;const b=document.getElementById('tBtn');if(b)b.textContent='Done!';showToast('30 minutes done! Mark lesson complete ✓');}},1000);}
+}
+
+function setGreeting(){
+  const session=getSession();const name=(session?.name||'Student').split(' ')[0];const h=new Date().getHours();
+  const g=h<12?'Good morning':h<17?'Good afternoon':'Good evening';const e=h<12?'☀':h<17?'🌤':'🌙';
+  const t=document.getElementById('wTitle');if(t)t.textContent=`${g}, ${name}! ${e}`;
+  const tot=totalDays();const done=ST.completedDays.filter(d=>d<=tot).length;const sub=document.getElementById('wSub');
+  if(sub)sub.textContent=`Day ${ST.currentDay} of ${tot} · ${done} lessons complete · ${Math.min(100,Math.round((done/tot)*100))}% progress`;
+}
+
+function renderGate(p){
+  const labels={expert:'AI Expert User',m2m:'AI Mastery to Money'};
+  return `<div class="payment-gate"><div class="gate-icon">🔒</div><div class="gate-title">Unlock ${labels[p]||'Your Programme'}</div><div class="gate-desc">Your account does not yet have access to this programme. Complete payment or contact your admin to unlock your content.</div><div class="gate-actions"><a href="https://paystack.shop/pay/aimadesimple" target="_blank" class="btn-pay">Pay via Paystack ↗</a><a href="https://wa.me/2347033134979?text=Hello%20AI%20Made%20Simple%2C%20I%27ve%20paid%20and%20need%20my%20access%20code%20to%20unlock%20my%20dashboard.%20My%20name%20is%3A%20" target="_blank" class="btn-outline">Get My Code on WhatsApp</a></div><p style="font-size:.72rem;color:var(--text-muted);margin-top:1.5rem">Already paid via bank transfer? Send proof on WhatsApp and your admin will grant access.</p></div>`;
+}
+
+function reqNotif(){if(!('Notification'in window)){showToast('Not supported.');return;}Notification.requestPermission().then(p=>{if(p==='granted'){localStorage.setItem('ams-notifs','1');showToast('Daily reminders enabled! 🔔');}});}
+function handleLogout(){if(confirm('Sign out?')){const t=getSession()?.token;if(t)fetch(AMS_API.courseUrl,{method:'POST',body:JSON.stringify({do:'sign_out',token:t}),keepalive:true}).catch(()=>{});endSession();}}
+function showToast(msg){const t=document.createElement('div');t.style.cssText='position:fixed;bottom:4rem;right:1.5rem;background:var(--card-bg);border:1px solid var(--card-border);border-radius:8px;padding:9px 14px;font-size:.78rem;color:var(--text);box-shadow:var(--shadow);z-index:9998;max-width:270px;';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),3200);}
+
+function endSession(){localStorage.removeItem('ams-session');localStorage.removeItem('ams-course');window.location.href='login.html';}
+/* Returns false when the learner must sign in again. Offline, the last copy saved on this device is used. */
+async function loadCourse(session){
+  let c=null;
+  try{
+    const r=await fetch(AMS_API.courseUrl,{method:'POST',body:JSON.stringify({do:'course',token:session.token||null})});
+    if(!r.ok)throw new Error(r.status);
+    c=await r.json();
+    if(c.error==='signin')return false;
+    try{localStorage.setItem('ams-course',JSON.stringify(c));}catch(e){}
+  }catch(e){try{c=JSON.parse(localStorage.getItem('ams-course'));}catch(e2){}}
+  if(!c){document.getElementById('mainContent').innerHTML='<div class="payment-gate"><div class="gate-title">Your lessons did not load</div><div class="gate-desc">Check your internet connection, then refresh the page.</div></div>';return null;}
+  CUR=c.cur;EXPERT_CUR=c.expert;window.AMS_SPRINT=c.sprint;window.AMS_SRC=c.src;
+  if(c.me)saveSession({...session,...c.me});
+  return true;
+}
+
+async function init(){
+  let session=getSession();if(!session){window.location.href='login.html';return;}
+  if(session.validUntil&&!session.demo&&new Date()>new Date(session.validUntil)){
+    localStorage.removeItem('ams-course');localStorage.removeItem('ams-session');
+    alert('Your access has ended. Message us on WhatsApp to renew or to continue with another programme.');
+    window.location.href='login.html';return;
+  }
+  document.getElementById('navUserName').textContent=(session.name||session.email||'').split(' ')[0];
+  if(!session.demo&&!session.token&&Object.keys(session.access||{}).length){alert('Please sign in again with your access code. Your progress is saved.');endSession();return;}
+  const ok=await loadCourse(session);if(ok===null)return;
+  if(!ok){alert('Please sign in again with your access code. Your progress is saved.');endSession();return;}
+  session=getSession();
+  loadSt();if(!ST.currentDay||ST.currentDay<1)ST.currentDay=1;if(ST.currentDay>90)ST.currentDay=90;
+  const acc=session.access||{};
+  if(!acc[ST.currentProg]&&!isDemo()){
+    if(acc.sprint&&!acc.expert&&!acc.m2m)ST.currentProg='sprint';
+    else if(acc.expert)ST.currentProg='expert';
+    else if(acc.m2m)ST.currentProg='m2m';
+  }
+  buildProgTabs();buildSidebar();renderMain();
+  loadNewsFromPosts();
+}
+/* AI News tab: use the same posts as the blog (weekly briefs first), falling back to the built-in list offline */
+function loadNewsFromPosts(){
+  fetch('posts.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(d=>{
+    if(!Array.isArray(d)||!d.length) return;
+    const list=d.slice().sort((a,b)=>b.id-a.id).slice(0,24);
+    BLOG_POSTS.length=0;
+    list.forEach((p,i)=>BLOG_POSTS.push({id:p.id,cat:p.cat,date:p.date,rt:p.rt+' read',featured:i===0,title:p.title,excerpt:p.excerpt,body:p.body}));
+    if(!BLOG_CATS.includes('Weekly AI Brief')) BLOG_CATS.splice(1,0,'Weekly AI Brief');
+    if(!BLOG_CATS.includes('Nigeria & Africa')) BLOG_CATS.push('Nigeria & Africa');
+    if(ST.currentProg==='news'){renderMain();buildSidebar();}
+  }).catch(()=>{});
+}
+document.addEventListener('DOMContentLoaded',init);
+
+</script>
+<script src="site-ui.js"></script>
+</body>
+</html>

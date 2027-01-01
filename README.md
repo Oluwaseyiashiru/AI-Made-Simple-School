@@ -8,7 +8,7 @@
 
 ## Overview
 
-A fully static Progressive Web App (PWA) hosted on **GitHub Pages** at `aimadesimpleschool.com`. No backend, no server — all student access, content gating, and admin management run in the browser via `localStorage`.
+A fully static Progressive Web App (PWA) hosted on **GitHub Pages** at `aimadesimpleschool.com`. Paid lessons, paid videos and access codes are in Supabase (project `mentorine`, schema `aimss`, bucket `aimss-class`). The pages ask the `aimss` edge function, which checks the code and sends only what that learner paid for. Progress stays in the browser.
 
 **Three programmes:**
 - **AI Expert User** — 90-day daily lesson programme (Months 1–3)
@@ -76,8 +76,12 @@ Available without a code — grants Month 1 only across all programmes for previ
 **URL:** `admin-login.html`  
 **Credentials:** username `onaservices_admin`. The password is held privately by the owner; only its salted SHA-256 hash is in `admin-login.html`.
 
-**Student access codes:** official monthly codes live in `access-codes.js` as salted hashes (Oct 2026 – Feb 2027, one code per programme per month). Each code works from the 1st of its month until the 5th of the next. Plaintext codes are kept privately by the admin, never in this repo.
-> For production security use Supabase Auth or Firebase Authentication.
+**Course and codes (Supabase, schema `aimss`):**
+- `lessons`: one row per lesson. Edit a row and learners see it on their next refresh. Never put paid lessons back in this public repo.
+- `codes`: code hashes. `active = false` ends access. Clearing `started_at` and `name` lets a 30-day code start again.
+- New 30-day codes: `tools/codes/generate.py`. Codes made in the Admin Portal's Codes tab do not open lessons.
+- The scripts that first wrote the lessons are in the private bucket (`course-source.tgz`). The free Day 1 is `sprint-free.js`.
+
 
 ### Admin Tabs
 
