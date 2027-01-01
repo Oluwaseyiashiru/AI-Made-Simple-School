@@ -40,7 +40,7 @@ def new_code(prefix):
 
 def sql(rows, a):
     q = lambda t: "'" + t.replace("'", "''") + "'"
-    access = json.dumps({'sprint': {'days': a.days}} if a.programme == 'sprint' else json.loads(a.access))
+    access = json.dumps({'sprint': {'days': 30}} if a.programme == 'sprint' else json.loads(a.access))
     vals = ',\n'.join(f"({q(h)},'first_use',{q(a.programme)},{q(a.label)},{q(access)},{a.days})" for _, h in rows)
     return f"insert into aimss.codes(hash,kind,programme,label,access,days) values\n{vals};\n"
 
@@ -50,7 +50,7 @@ def main():
     ap.add_argument('--count', type=int, default=200)
     ap.add_argument('--batch', default='B1')
     ap.add_argument('--prefix', default='SPR')
-    ap.add_argument('--days', type=int, default=30)
+    ap.add_argument('--days', type=int, default=35)
     ap.add_argument('--programme', default='sprint')
     ap.add_argument('--label', default='30-Day AI Sprint')
     ap.add_argument('--out', default=None, help='output path without extension')

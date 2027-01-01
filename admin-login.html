@@ -296,7 +296,8 @@ footer{background:var(--bg2);border-top:1px solid var(--border);padding:1.5rem c
 .no-codes{padding:2rem;text-align:center;font-size:0.8rem;color:var(--text-muted);}
 @media(max-width:600px){.code-gen-grid{grid-template-columns:1fr;}}
 </style>
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js">
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script>
 function exportStudentsExcel(){
   const users=getUsers();
   const entries=Object.entries(users);
@@ -433,133 +434,94 @@ function editDraft(id){
 }
 
 
-/* ══ ACCESS CODES ══ */
-var PROG_MAP = {
-  'expert': {label:'AI Expert User',    access:{expert:{months:[1,2,3]}}},
-  'm2m':    {label:'AI Mastery to Money',access:{m2m:{phases:[1,2,3],tier:'standard'}}},
-  'mc':     {label:'AI Masterclass',     access:{masterclasses:{classes:[1,2,3,4,5,6,7,8,9]}}},
-  'sprint': {label:'30-Day AI Sprint',   access:{sprint:{days:30}}},
-  'all':    {label:'All Programmes',     access:{expert:{months:[1,2,3]},m2m:{phases:[1,2,3],tier:'standard'},masterclasses:{classes:[1,2,3,4,5,6,7,8,9]}}}
-};
-
-function getCodes2(){return JSON.parse(localStorage.getItem('ams-codes')||'[]');}
-function saveCodes(arr){localStorage.setItem('ams-codes',JSON.stringify(arr));}
-
-function generateAccessCode(){
-  var prog   = document.getElementById('codeProg').value;
-  var dur    = parseInt(document.getElementById('codeDuration').value||'1');
-  var label  = document.getElementById('codeLabel').value.trim();
-
-  /* Generate 4-char random suffix */
-  var chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  var suffix='';
-  for(var i=0;i<4;i++) suffix+=chars[Math.floor(Math.random()*chars.length)];
-
-  /* Month+Year prefix */
-  var now=new Date();
-  var mon=now.toLocaleDateString('en-US',{month:'short'}).toUpperCase();
-  var yr=String(now.getFullYear()).slice(-2);
-  var code='AMS-'+mon+yr+'-'+suffix;
-
-  /* Expiry = first day of month after duration */
-  var exp=new Date(now);
-  exp.setMonth(exp.getMonth()+dur);
-  exp.setDate(1);
-  var expiresAt=exp.toISOString().slice(0,10);
-
-  var newCode={
-    code: code,
-    programme: prog,
-    label: label || (PROG_MAP[prog].label+' — '+mon+' '+yr),
-    access: PROG_MAP[prog].access,
-    expiresAt: expiresAt,
-    active: true,
-    createdAt: now.toISOString(),
-    usedBy: []
-  };
-
-  var codes=getCodes2();
-  codes.unshift(newCode);
-  saveCodes(codes);
-
-  document.getElementById('generatedCode').textContent=code;
-  document.getElementById('copyBox').classList.add('show');
-  document.getElementById('codeLabel').value='';
+/* ══ ACCESS CODES ══
+   Codes are made and checked on the server (Supabase). The owner key proves it is you; it stays on this device until you sign out. */
+var issuedCodes=[];
+function ownerKey(){return localStorage.getItem('ams-owner-key')||'';}
+function saveOwnerKey(){
+  var k=document.getElementById('ownerKey').value.trim();
+  if(!k) return;
+  localStorage.setItem('ams-owner-key',k);
+  document.getElementById('ownerKey').value='';
   renderCodeList();
-  adminToast('✓ Code generated: '+code);
+}
+async function askCodes(body){
+  var r=await fetch(AMS_API.courseUrl,{method:'POST',body:JSON.stringify(Object.assign({key:ownerKey()},body))});
+  var j=await r.json().catch(function(){return {};});
+  if(j.error==='key'){ localStorage.removeItem('ams-owner-key'); document.getElementById('ownerKeyBox').style.display='block'; throw new Error('That owner key is not right. Please paste it again.'); }
+  if(j.error==='details') throw new Error('Enter the student\'s name and a correct email address.');
+  if(!r.ok||j.error) throw new Error('The server did not answer. Please try again.');
+  return j;
+}
+function codeFail(e){ showAlert('codesAlert','error',e instanceof TypeError?'Check your internet connection and try again.':e.message); }
+
+async function generateAccessCode(){
+  var name=document.getElementById('codeName').value.trim(), email=document.getElementById('codeEmail').value.trim();
+  if(!name||!email){ codeFail(new Error('Enter the student\'s name and a correct email address.')); return; }
+  var btn=document.querySelector('.btn-gen'); btn.disabled=true;
+  try{
+    var j=await askCodes({do:'issue',plan:document.getElementById('codeProg').value,name:name,email:email});
+    var msg='Hello '+name+',\n\nThank you for joining '+j.label+'.\n\nYour access code is: '+j.code+'\n\nSign in here with your name and this code: https://aimadesimpleschool.com/login.html\n\nYour 30 days start the first time you sign in, and you have 5 extra days after that. The code is for you only, so please do not share it.\n\nAI Made Simple School';
+    document.getElementById('generatedCode').textContent=j.code;
+    document.getElementById('copyMsg').dataset.msg=msg;
+    document.getElementById('mailCode').href='mailto:'+encodeURIComponent(email)+'?subject='+encodeURIComponent('Your AI Made Simple access code')+'&body='+encodeURIComponent(msg);
+    document.getElementById('copyBox').classList.add('show');
+    document.getElementById('codeName').value=''; document.getElementById('codeEmail').value='';
+    adminToast('✓ Code made for '+name);
+    renderCodeList();
+  }catch(e){ codeFail(e); }
+  btn.disabled=false;
 }
 
-function copyNewCode(){
-  var code=document.getElementById('generatedCode').textContent;
-  navigator.clipboard.writeText(code).then(function(){
-    var btn=document.querySelector('#copyBox .btn-copy-code');
+function copyText(text,btn){
+  navigator.clipboard.writeText(text).then(function(){
     var orig=btn.textContent;
     btn.textContent='✓ Copied!';
     setTimeout(function(){btn.textContent=orig;},2000);
-  }).catch(function(){ prompt('Copy this code:',code); });
+  }).catch(function(){ prompt('Copy this:',text); });
 }
 
-function renderCodeList(){
+async function renderCodeList(){
   var list=document.getElementById('codeList');
-  if(!list) return;
-  var codes=getCodes2();
-  if(!codes.length){
-    list.innerHTML='<div class="no-codes">No codes generated yet.</div>';
-    return;
-  }
-  var now=new Date();
-  list.innerHTML=codes.map(function(c,idx){
-    var isExpired=c.expiresAt&&new Date(c.expiresAt)<now;
+  document.getElementById('ownerKeyBox').style.display=ownerKey()?'none':'block';
+  if(!ownerKey()){ list.innerHTML='<div class="no-codes">Paste your owner key above to see and make codes.</div>'; return; }
+  try{ issuedCodes=(await askCodes({do:'issued'})).codes; }
+  catch(e){ codeFail(e); return; }
+  if(!issuedCodes.length){ list.innerHTML='<div class="no-codes">No codes made yet.</div>'; return; }
+  var day=function(d){return new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});};
+  list.innerHTML=issuedCodes.map(function(c,idx){
+    var isExpired=c.until&&new Date(c.until)<new Date();
     var statusClass=!c.active?'revoked':isExpired?'expired':'active';
-    var statusLabel=!c.active?'Revoked':isExpired?'Expired':'Active';
-    var rowClass='code-row'+(statusClass!=='active'?' '+statusClass:'');
-    var usedNames=(c.usedBy||[]).map(function(u){return u.name;}).join(', ');
-    var expStr=c.expiresAt?new Date(c.expiresAt).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'No expiry';
-    return '<div class="'+rowClass+'" id="cr_'+idx+'">'
+    var statusLabel=!c.active?'Revoked':isExpired?'Expired':c.started?'Active':'Not started';
+    return '<div class="code-row'+(statusClass!=='active'?' '+statusClass:'')+'">'
       +'<div class="code-row-top">'
-      +'<span class="code-mono">'+escHtml(c.code)+'</span>'
+      +'<span class="code-mono">…-'+escHtml(c.tail)+'</span>'
       +'<div class="code-row-badges">'
-      +'<span class="code-prog-badge">'+escHtml(PROG_MAP[c.programme]?PROG_MAP[c.programme].label:c.programme)+'</span>'
+      +'<span class="code-prog-badge">'+escHtml(c.label)+'</span>'
       +'<span class="code-status '+statusClass+'">'+statusLabel+'</span>'
       +'</div></div>'
       +'<div class="code-row-meta">'
-      +escHtml(c.label||'')
-      +'&nbsp;&middot;&nbsp; Expires: '+escHtml(expStr)
-      +'&nbsp;&middot;&nbsp; Used by: '+(usedNames?'<span class="code-used-by"><span>'+escHtml(usedNames)+'</span></span>':'<em>nobody yet</em>')
+      +escHtml(c.name)+'&nbsp;&middot;&nbsp; '+escHtml(c.email)
+      +'&nbsp;&middot;&nbsp; Made: '+day(c.issued)
+      +'&nbsp;&middot;&nbsp; '+(c.started?'Started: '+day(c.started)+'&nbsp;&middot;&nbsp; Ends: '+day(c.until):'<em>not signed in yet</em>')
       +'</div>'
       +'<div class="code-row-actions">'
-      +'<button class="btn-code-copy" data-code="'+escHtml(c.code)+'" data-action="copy-code">Copy</button>'
-      +(c.active&&!isExpired?'<button class="btn-code-extend" data-idx="'+idx+'" data-action="extend">+1 Month</button>':'')
-      +(c.active?'<button class="btn-code-revoke" data-idx="'+idx+'" data-action="revoke">Revoke</button>':'<button class="btn-code-extend" data-idx="'+idx+'" data-action="reactivate">Reactivate</button>')
+      +(c.active?'<button class="btn-code-extend" data-idx="'+idx+'" data-action="extend">+30 Days</button>':'')
+      +(c.active?'<button class="btn-code-revoke" data-idx="'+idx+'" data-action="off">Revoke</button>':'<button class="btn-code-extend" data-idx="'+idx+'" data-action="on">Reactivate</button>')
       +'</div></div>';
   }).join('');
 
-  /* Event delegation */
-  list.onclick=function(e){
+  list.onclick=async function(e){
     var btn=e.target.closest('[data-action]');
     if(!btn) return;
-    var action=btn.dataset.action;
-    var idx=parseInt(btn.dataset.idx);
-    var codes2=getCodes2();
-    if(action==='copy-code'){
-      navigator.clipboard.writeText(btn.dataset.code).catch(function(){ prompt('Copy:',btn.dataset.code); });
-      adminToast('✓ Code copied to clipboard');
-    } else if(action==='revoke'){
-      if(!confirm('Revoke code '+codes2[idx].code+'? The student will lose access immediately.')) return;
-      codes2[idx].active=false;
-      saveCodes(codes2); renderCodeList();
-      adminToast('✓ Code revoked.');
-    } else if(action==='reactivate'){
-      codes2[idx].active=true;
-      saveCodes(codes2); renderCodeList();
-      adminToast('✓ Code reactivated.');
-    } else if(action==='extend'){
-      var exp=new Date(codes2[idx].expiresAt||new Date());
-      exp.setMonth(exp.getMonth()+1);
-      codes2[idx].expiresAt=exp.toISOString().slice(0,10);
-      saveCodes(codes2); renderCodeList();
-      adminToast('✓ Extended by 1 month.');
-    }
+    var c=issuedCodes[btn.dataset.idx], what=btn.dataset.action;
+    if(what==='off'&&!confirm('Revoke the code for '+c.name+'? They will lose access the next time they open the course.')) return;
+    btn.disabled=true;
+    try{
+      await askCodes({do:'change',id:c.id,what:what});
+      adminToast({off:'✓ Code revoked.',on:'✓ Code reactivated.',extend:'✓ 30 days added.'}[what]);
+      renderCodeList();
+    }catch(err){ btn.disabled=false; codeFail(err); }
   };
 }
 
@@ -809,55 +771,56 @@ function renderCodeList(){
       <!-- ── ACCESS CODES TAB ── -->
       <div class="panel-section" id="tab-codes">
 
-        <div class="alert visible" style="display:block;position:static;margin-bottom:1rem;font-size:0.8rem;line-height:1.5;">
-          <strong>Use the official monthly codes.</strong> The codes in your private code sheet (Oct 2026 – Feb 2027) work on every student's device.
-          Codes generated below are saved only in <em>this</em> browser, so they will only work if the student logs in on this same device.
-        </div>
-        <div class="section-label">Generate Access Code (this device only)</div>
-
-        <div class="code-gen-grid">
-          <div class="form-group">
-            <label class="form-label">Programme</label>
-            <select class="form-select" id="codeProg">
-              <option value="expert">AI Expert User</option>
-              <option value="m2m">AI Mastery to Money</option>
-              <option value="mc">AI Masterclass</option>
-              <option value="sprint">30-Day AI Sprint (₦10,000)</option>
-              <option value="all">All Programmes</option>
-            </select>
+        <div id="ownerKeyBox" style="display:none;margin-bottom:1rem;">
+          <div class="form-group" style="margin-bottom:0.75rem;">
+            <label class="form-label" for="ownerKey">Owner key (once on each device)</label>
+            <input type="password" class="form-input" id="ownerKey" autocomplete="off" placeholder="AIMSS-…" style="font-size:0.85rem;">
           </div>
-          <div class="form-group">
-            <label class="form-label">Valid For</label>
-            <select class="form-select" id="codeDuration">
-              <option value="1">1 Month</option>
-              <option value="2">2 Months</option>
-              <option value="3">3 Months</option>
-              <option value="6">6 Months</option>
-            </select>
-          </div>
+          <button class="btn-copy-code" onclick="saveOwnerKey()">Save key</button>
         </div>
+        <div class="section-label">Make an Access Code for One Student</div>
 
         <div class="form-group" style="margin-bottom:0.75rem;">
-          <label class="form-label">Label (optional)</label>
-          <input type="text" class="form-input" id="codeLabel" placeholder="e.g. Cohort 8 — Seun Akinlade" style="font-size:0.85rem;">
+          <label class="form-label" for="codeProg">Programme</label>
+          <select class="form-select" id="codeProg">
+            <option value="sprint">30-Day AI Sprint (₦10,000)</option>
+            <option value="expert">AI Expert User</option>
+            <option value="m2m-self">AI Mastery to Money: Self-Study</option>
+            <option value="m2m-standard">AI Mastery to Money: Standard</option>
+            <option value="m2m-vip">AI Mastery to Money: VIP</option>
+            <option value="mc">AI Masterclass</option>
+            <option value="all">All Programmes</option>
+          </select>
+        </div>
+        <div class="code-gen-grid">
+          <div class="form-group">
+            <label class="form-label" for="codeName">Student name</label>
+            <input type="text" class="form-input" id="codeName" maxlength="60" autocomplete="off" style="font-size:0.85rem;">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="codeEmail">Student email</label>
+            <input type="email" class="form-input" id="codeEmail" maxlength="120" autocomplete="off" style="font-size:0.85rem;">
+          </div>
         </div>
 
         <button class="btn-gen" onclick="generateAccessCode()">⚡ Generate Access Code</button>
 
         <div class="copy-box" id="copyBox">
-          <div class="copy-box-label">New Code Generated — Share with Student</div>
+          <div class="copy-box-label">New code. Copy or send it now, it is shown only once</div>
           <div class="copy-code" id="generatedCode"></div>
-          <button class="btn-copy-code" onclick="copyNewCode()">📋 Copy Code</button>
+          <button class="btn-copy-code" onclick="copyText(document.getElementById('generatedCode').textContent,this)">📋 Copy Code</button>
+          <button class="btn-copy-code" id="copyMsg" onclick="copyText(this.dataset.msg,this)">Copy Message</button>
+          <a class="btn-copy-code" id="mailCode" style="display:inline-block;text-decoration:none;">Email It</a>
         </div>
 
         <div class="alert" id="codesAlert" style="margin-top:0.5rem;"></div>
 
         <div class="section-label" style="margin-top:1.25rem;">
-          Active Codes
+          Codes You Have Made
           <button class="btn-text" onclick="renderCodeList()" style="margin-left:0.5rem;">↻ Refresh</button>
         </div>
         <div class="code-list" id="codeList">
-          <div class="no-codes">No codes generated yet. Use the form above to create your first access code.</div>
+          
         </div>
 
       </div>
@@ -901,6 +864,7 @@ function renderCodeList(){
 </footer>
 
 <script src="ams-sha256.js"></script>
+<script src="ams-config.js"></script>
 <script>
 /* ADMIN CREDENTIALS — the password is stored only as a salted SHA-256 hash. */
 const ADMIN_CREDENTIALS = {
@@ -993,6 +957,7 @@ function showAdminPanel(){
 function adminLogout(){
   if(!confirm('Sign out of admin portal?'))return;
   localStorage.removeItem('ams-admin-auth');
+  localStorage.removeItem('ams-owner-key');
   document.getElementById('adminLoginCard').style.display='block';
   document.getElementById('adminPanelCard').classList.remove('visible');
   document.getElementById('adminUser').value='';

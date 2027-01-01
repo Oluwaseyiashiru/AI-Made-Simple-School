@@ -79,7 +79,7 @@ Available without a code — grants Month 1 only across all programmes for previ
 **Course and codes (Supabase, schema `aimss`):**
 - `lessons`: one row per lesson. Edit a row and learners see it on their next refresh. Never put paid lessons back in this public repo.
 - `codes`: code hashes. `active = false` ends access. Clearing `started_at` and `name` lets a 30-day code start again.
-- New 30-day codes: `tools/codes/generate.py`. Codes made in the Admin Portal's Codes tab do not open lessons.
+- New codes: Admin Portal, Codes tab (needs the owner key, whose hash is in `aimss.keys`). One code per person, 35 days from first sign-in. For a big batch, use `tools/codes/generate.py`.
 - The scripts that first wrote the lessons are in the private bucket (`course-source.tgz`). The free Day 1 is `sprint-free.js`.
 
 
