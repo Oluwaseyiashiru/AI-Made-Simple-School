@@ -1141,8 +1141,8 @@ html.no-anim *,html.no-anim *::before,html.no-anim *::after{transition:none!impo
 .n-start::backdrop{background:var(--bg);}
 html.n-start-open{overflow:hidden;}
 @keyframes nStartIn{from{opacity:0;transform:translateY(18px);}}
-.n-quiz{min-height:100%;display:flex;flex-direction:column;max-width:600px;margin:0 auto;padding:0 1.25rem;}
-.n-start-bar{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:.9rem;background:var(--bg);padding:calc(.7rem + env(safe-area-inset-top)) 0 .7rem;}
+.n-quiz{min-height:100%;display:flex;flex-direction:column;max-width:calc(600px + 2.5rem);margin:0 auto;}
+.n-start-bar{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:.9rem;background:var(--bg);padding:calc(.7rem + env(safe-area-inset-top)) 1.25rem .7rem;}
 .n-start-step{font:600 .88rem 'DM Sans',sans-serif;color:var(--n-ink);white-space:nowrap;min-width:3.2rem;}
 .n-start-x{display:grid;place-items:center;width:48px;height:48px;margin-right:-.75rem;flex:none;border:0;border-radius:50%;background:none;color:var(--text);cursor:pointer;-webkit-tap-highlight-color:transparent;}
 .n-start-x:hover{background:var(--bg3);}
@@ -1150,7 +1150,7 @@ html.n-start-open{overflow:hidden;}
 .n-q-prog i{height:6px;border-radius:6px;background:var(--bg3);position:relative;overflow:hidden;}
 .n-q-prog i::after{content:'';position:absolute;inset:0;border-radius:6px;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .35s ease;}
 .n-q-prog i.on::after{transform:scaleX(1);}
-.n-start-body{flex:1;padding:clamp(.75rem,4vh,3.5rem) 0 calc(1.5rem + env(safe-area-inset-bottom));overflow-x:clip;}
+.n-start-body{flex:1;padding:clamp(.75rem,4vh,3.5rem) 1.25rem calc(1.5rem + env(safe-area-inset-bottom));overflow-x:clip;}
 .n-start-title{font-family:'Cormorant Garamond',serif;font-size:clamp(2rem,8.5vw,2.9rem);font-weight:700;line-height:1.08;letter-spacing:-.01em;margin-bottom:.9rem;}
 .n-start-title[hidden]{display:none;}
 .n-q{border:0;padding:0;margin:0;min-width:0;}
@@ -2305,7 +2305,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   function esc(t){ return String(t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   function result(){
-    var t = A.track, tn = NAMES[t] || 'your field', day1 = 'sprint-day1.html' + (t && t !== 'other' ? '?track=' + t : '');
+    var t = A.track, tn = (t !== 'other' && NAMES[t]) || 'your field', day1 = 'sprint-day1.html' + (t && t !== 'other' ? '?track=' + t : '');
     var summary = 'Track: ' + tn + '. 30 min a day: ' + A.commit + '. Learning style: ' + A.mode + '. Budget: ' + A.invest + '.';
     var h;
     if(A.commit === 'no' || A.invest === 'no'){
@@ -2323,7 +2323,7 @@ document.addEventListener('DOMContentLoaded', () => {
         + '<p>30 minutes a day, with lessons written for <b>' + esc(tn) + '</b>. One payment of <b>' + esc(cfg.priceText) + '</b>, with a 7-day money-back guarantee.</p>'
         + '<div class="n-q-actions"><a class="n-btn n-btn-gold" target="_blank" rel="noopener" data-programme="ai-sprint" href="' + cfg.payUrl + '">Pay ' + esc(cfg.priceText) + ' and join <span aria-hidden="true">→</span></a>'
         + '<a class="n-link" href="' + day1 + '">Try Day 1 free first</a></div>'
-        + '<p class="n-q-small">After paying, <a class="n-link" target="_blank" rel="noopener" href="' + WA + encodeURIComponent('Hello AI Made Simple, I\'ve paid for the 30-Day AI Sprint. ' + summary + ' My name is: ') + '">send your receipt on WhatsApp</a> and you\'ll get your access code, usually the same business day. Prefer a transfer? <a class="n-link" href="programmes.html#enrol">Pay by bank</a></p>';
+        + '<p class="n-q-small">After paying, <a class="n-link" target="_blank" rel="noopener" href="' + WA + encodeURIComponent('Hello AI Made Simple, I\'ve paid for the 30-Day AI Sprint. ' + summary + ' My name is: ') + '">send your receipt on WhatsApp</a> and you\'ll get your access code, usually the same business day.<br>Prefer a transfer? <a class="n-link" href="programmes.html#enrol">Pay by bank</a></p>';
     }
     out.innerHTML = h + '<button type="button" class="n-q-restart" id="qRestart">Change my answers</button>';
     qs.forEach(function(q){ q.classList.remove('on'); }); back.hidden = true;
