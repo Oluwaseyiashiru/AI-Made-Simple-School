@@ -2306,7 +2306,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function esc(t){ return String(t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   function result(){
     var t = A.track, tn = (t !== 'other' && NAMES[t]) || 'your field', day1 = 'sprint-day1.html' + (t && t !== 'other' ? '?track=' + t : '');
-    var summary = 'Track: ' + tn + '. 30 min a day: ' + A.commit + '. Learning style: ' + A.mode + '. Budget: ' + A.invest + '.';
+    var summary = 'Track: ' + (NAMES[t] || tn) + '. 30 min a day: ' + A.commit + '. Learning style: ' + A.mode + '. Budget: ' + A.invest + '.';
     var h;
     if(A.commit === 'no' || A.invest === 'no'){
       h = '<span class="n-q-tag">Our suggestion</span><h3>Start free, and come back when you\'re ready.</h3>'
