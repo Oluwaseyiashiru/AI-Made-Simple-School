@@ -80,6 +80,7 @@ Available without a code — grants Month 1 only across all programmes for previ
 - `lessons`: one row per lesson. Edit a row and learners see it on their next refresh. Never put paid lessons back in this public repo.
 - `codes`: code hashes. `active = false` ends access. Clearing `started_at` and `name` lets a 30-day code start again.
 - New codes: Admin Portal, Codes tab (needs the owner key, whose hash is in `aimss.keys`). One code per person, 35 days from first sign-in. For a big batch, use `tools/codes/generate.py`.
+- Sprint buyers: Paystack returns them to `thanks.html?p=sprint`, and the edge function `aimss-pay` checks the payment and shows one code per payment. It recognises the payment pages in its `PAGES` list (secret `AIMSS_PAYSTACK_SECRET`).
 - The scripts that first wrote the lessons are in the private bucket (`course-source.tgz`). The free Day 1 is `sprint-free.js`.
 
 

@@ -29,6 +29,10 @@ h1{font-family:'Cormorant Garamond',serif;font-size:clamp(1.9rem,6vw,2.5rem);lin
 .lead{color:var(--text-secondary);font-size:.95rem;line-height:1.6;margin-bottom:1.5rem;}
 .btn{display:flex;align-items:center;justify-content:center;gap:.5rem;width:100%;padding:1rem 1.25rem;border-radius:12px;font-weight:700;font-size:1rem;text-decoration:none;background:linear-gradient(135deg,#D9B95C,#B8933A);color:#141210;box-shadow:0 6px 24px rgba(201,168,76,.28);}
 .btn:active{transform:scale(.98);}
+[hidden]{display:none!important;}
+.code{font:700 1.45rem 'Space Mono',monospace;letter-spacing:.06em;color:var(--ink);background:var(--gold-dim);border-radius:12px;padding:1rem .5rem;margin-bottom:1rem;user-select:all;}
+button.btn{border:0;font-family:inherit;cursor:pointer;}
+.btn-2{margin-top:.7rem;background:var(--bg3);color:var(--text);}
 .ref{font-family:'Space Mono',monospace;font-size:.78rem;color:var(--text-muted);margin-top:.8rem;word-break:break-all;}
 .steps{text-align:left;margin:1.75rem 0 0;padding-top:1.25rem;border-top:1px solid var(--border);display:grid;gap:.75rem;}
 .steps div{display:flex;gap:.75rem;font-size:.86rem;color:var(--text-secondary);line-height:1.5;}
@@ -48,7 +52,22 @@ footer{text-align:center;padding:1.25rem;font-size:.75rem;color:var(--text-muted
 </header>
 
 <main>
-  <div class="card">
+  <div class="card" id="codeCard" hidden>
+    <div class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+    <h1>Thank you. Here is your code.</h1>
+    <p class="lead">This is your access code for the 30-Day AI Sprint. Save it now: take a screenshot or copy it.</p>
+    <p class="code" id="myCode"></p>
+    <button class="btn" id="copyCode" type="button">Copy my code</button>
+    <a class="btn btn-2" href="login.html">Sign in and start Day 1</a>
+    <div class="steps">
+      <div><span class="n">1</span><span><b>Sign in</b> with your name and this code.</span></div>
+      <div><span class="n">2</span><span><b>Your 30 days start</b> the first time you sign in, and you have 5 extra days after that.</span></div>
+      <div><span class="n">3</span><span><b>Keep the code to yourself.</b> It works for one person, on up to three devices.</span></div>
+    </div>
+    <p class="note">Any trouble? <a id="helpWa" href="https://wa.me/2347033134979" target="_blank" rel="noopener" style="color:var(--ink)">Message us on WhatsApp</a>.</p>
+  </div>
+  <p class="lead" id="checking" role="status" hidden>Checking your payment with Paystack…</p>
+  <div class="card" id="receiptCard">
     <div class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
     <h1>Thank you. One last step.</h1>
     <p class="lead">Send us your receipt on WhatsApp so we can confirm your payment and send your access code<span id="progLine"></span>.</p>
@@ -73,16 +92,37 @@ footer{text-align:center;padding:1.25rem;font-size:.75rem;color:var(--text-muted
   <div class="ams-foot-nav" role="navigation" aria-label="Footer"><a href="index.html">Home</a><a href="programmes.html">Programmes</a><a href="about.html">About</a><a href="admin-login.html">Admin</a></div>
 </footer>
 
+<script src="ams-config.js"></script>
 <script>
 (function(){
   var q=new URLSearchParams(location.search);
-  var NAMES={'expert-user':'AI Expert User','m2m-self-study':'AI Mastery to Money · Self-Study','m2m-standard':'AI Mastery to Money · Standard','m2m-vip':'AI Mastery to Money · VIP','masterclass':'AI Masterclass'};
+  var NAMES={'sprint':'the 30-Day AI Sprint','expert-user':'AI Expert User','m2m-self-study':'AI Mastery to Money · Self-Study','m2m-standard':'AI Mastery to Money · Standard','m2m-vip':'AI Mastery to Money · VIP','masterclass':'AI Masterclass'};
   var prog=NAMES[q.get('p')]||'';
   var ref=(q.get('reference')||q.get('trxref')||'').replace(/[^A-Za-z0-9_-]/g,'').slice(0,60);
   if(prog) document.getElementById('progLine').textContent=' for '+prog;
   if(ref){var r=document.getElementById('refLine');r.textContent='Paystack reference: '+ref;r.hidden=false;}
   var msg='Hello AI Made Simple, I’ve just paid'+(prog?' for '+prog:' for a programme')+'.\nMy name is: \n'+(ref?'Paystack reference: '+ref+'\n':'')+'I’m attaching my payment receipt.';
   document.getElementById('waBtn').href='https://wa.me/2347033134979?text='+encodeURIComponent(msg);
+
+  /* Sprint buyers: the server checks the payment with Paystack and gives the code. If it can't, the WhatsApp steps show. */
+  if(q.get('p')!=='sprint'||!ref) return;
+  var $=function(id){return document.getElementById(id);};
+  function show(id){ ['codeCard','checking','receiptCard'].forEach(function(x){$(x).hidden=x!==id;}); }
+  async function claim(left){
+    try{
+      var r=await fetch(AMS_API.payUrl,{method:'POST',body:JSON.stringify({do:'claim',reference:ref}),signal:AbortSignal.timeout(20000)});
+      var j=await r.json();
+      if(j.code){ $('myCode').textContent=j.code; show('codeCard'); return; }
+      if((j.error==='pending'||j.error==='server')&&left){ setTimeout(function(){claim(left-1);},4000); return; }
+    }catch(e){ if(left){ setTimeout(function(){claim(left-1);},4000); return; } }
+    show('receiptCard');
+  }
+  $('copyCode').onclick=function(){
+    var b=this;
+    navigator.clipboard.writeText($('myCode').textContent).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy my code';},2000);},function(){prompt('Copy your code:',$('myCode').textContent);});
+  };
+  $('helpWa').href='https://wa.me/2347033134979?text='+encodeURIComponent('Hello AI Made Simple, I paid for the 30-Day AI Sprint and need help.\nPaystack reference: '+ref);
+  show('checking'); claim(3);
 })();
 </script>
 <script src="ams-track.js"></script>
