@@ -1128,30 +1128,60 @@ html.no-anim *,html.no-anim *::before,html.no-anim *::after{transition:none!impo
 .n-rot>em.on{opacity:1;transform:none;}
 @media (prefers-reduced-motion:reduce){.n-rot>em{transition:none;transform:none;}}
 /* Get-started quiz */
-.n-quiz{max-width:720px;margin:0 auto;background:var(--card-bg);border:1px solid var(--card-border);border-radius:18px;padding:clamp(1.25rem,4vw,2rem);display:grid;gap:1.25rem;}
-.n-q-prog{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem;}
-.n-q-prog i{height:4px;border-radius:4px;background:var(--border);transition:background .3s;}
-.n-q-prog i.on{background:var(--gold);}
+/* "Ready to start?" block on the page */
+.n-ready{text-align:center;}
+.n-ready-in{max-width:640px;margin:0 auto;}
+.n-ready-lead{font-size:clamp(1.1rem,3.6vw,1.3rem);line-height:1.5;color:var(--text-secondary);margin:.9rem 0 1.9rem;}
+.n-ready-lead b{color:var(--n-ink);font-weight:600;}
+.n-ready-btn{font-size:1.15rem;min-height:60px;padding:1rem 2.6rem;width:min(100%,340px);}
+.n-ready-note{font-size:.9rem;color:var(--text-secondary);margin-top:1rem;}
+/* The quiz: a full-screen step of its own */
+.n-start{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--bg);color:var(--text);overflow-y:auto;overscroll-behavior:contain;}
+.n-start[open]{animation:nStartIn .28s cubic-bezier(.2,.8,.3,1) both;}
+.n-start::backdrop{background:var(--bg);}
+html.n-start-open{overflow:hidden;}
+@keyframes nStartIn{from{opacity:0;transform:translateY(18px);}}
+.n-quiz{min-height:100%;display:flex;flex-direction:column;max-width:600px;margin:0 auto;padding:0 1.25rem;}
+.n-start-bar{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:.9rem;background:var(--bg);padding:calc(.7rem + env(safe-area-inset-top)) 0 .7rem;}
+.n-start-step{font:600 .88rem 'DM Sans',sans-serif;color:var(--n-ink);white-space:nowrap;min-width:3.2rem;}
+.n-start-x{display:grid;place-items:center;width:48px;height:48px;margin-right:-.75rem;flex:none;border:0;border-radius:50%;background:none;color:var(--text);cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.n-start-x:hover{background:var(--bg3);}
+.n-q-prog{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem;}
+.n-q-prog i{height:6px;border-radius:6px;background:var(--bg3);position:relative;overflow:hidden;}
+.n-q-prog i::after{content:'';position:absolute;inset:0;border-radius:6px;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .35s ease;}
+.n-q-prog i.on::after{transform:scaleX(1);}
+.n-start-body{flex:1;padding:clamp(.75rem,4vh,3.5rem) 0 calc(1.5rem + env(safe-area-inset-bottom));overflow-x:clip;}
+.n-start-title{font-family:'Cormorant Garamond',serif;font-size:clamp(2rem,8.5vw,2.9rem);font-weight:700;line-height:1.08;letter-spacing:-.01em;margin-bottom:.9rem;}
+.n-start-title[hidden]{display:none;}
 .n-q{border:0;padding:0;margin:0;min-width:0;}
 .n-q:not(.on){display:none;}
-.n-q legend{font-family:'Cormorant Garamond',serif;font-size:clamp(1.3rem,4vw,1.6rem);font-weight:700;color:var(--text);line-height:1.25;margin-bottom:.8rem;padding:0;}
-.n-q legend span{display:block;font:700 .7rem 'DM Sans',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:.35rem;}
-.n-q-select{width:100%;font:500 16px 'DM Sans',sans-serif;padding:.85rem .9rem;border-radius:12px;border:1px solid var(--card-border);background:var(--bg2);color:var(--text);min-height:48px;}
-.n-q-select:focus{outline:2px solid var(--gold);outline-offset:2px;}
-.n-q-opts{display:grid;gap:.55rem;}
-.n-q-opts button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;padding:.85rem 1rem;border-radius:12px;border:1px solid var(--border);background:var(--bg2);color:var(--text);font:500 .95rem 'DM Sans',sans-serif;cursor:pointer;min-height:48px;transition:border-color .2s,background .2s;}
-.n-q-opts button:hover,.n-q-opts button:focus-visible{border-color:var(--gold);outline:none;}
-.n-q-opts button[aria-pressed="true"]{border-color:var(--gold);background:var(--n-glow);font-weight:600;}
-.n-q-result{border-top:1px solid var(--border);padding-top:1.25rem;}
-.n-q-result h3{font-family:'Cormorant Garamond',serif;font-size:clamp(1.5rem,4.5vw,1.9rem);line-height:1.2;margin:.2rem 0 .6rem;color:var(--text);}
+.n-q legend{font-family:'Cormorant Garamond',serif;font-size:clamp(1.7rem,7vw,2.2rem);font-weight:700;color:var(--text);line-height:1.18;margin-bottom:1.1rem;padding:0;text-wrap:balance;}
+.n-q legend:focus{outline:none;}
+.n-q[data-q="1"] legend{font:500 1.05rem/1.5 'DM Sans',sans-serif;color:var(--text-secondary);margin-bottom:.9rem;}
+.n-q-opts{display:grid;gap:.6rem;}
+.n-q-opts button{text-align:left;padding:.8rem 1.1rem;border-radius:12px;border:1px solid var(--card-border);background:var(--card-bg);color:var(--text);font:500 1.02rem/1.35 'DM Sans',sans-serif;cursor:pointer;min-height:56px;transition:border-color .15s,background .15s;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+.n-q-opts button small{display:block;font-size:.82rem;font-weight:400;color:var(--text-secondary);}
+.n-q-opts button:focus-visible,.n-start-x:focus-visible,.n-q-back:focus-visible,.n-q-restart:focus-visible,.n-ready-btn:focus-visible,.n-q-result a:focus-visible{outline:2px solid var(--gold);outline-offset:3px;}
+@media (hover:hover){.n-q-opts button:hover{border-color:var(--gold);}}
+.n-q-opts button[aria-pressed="true"]{border-color:var(--gold);background:linear-gradient(var(--n-glow),var(--n-glow)),var(--card-bg);}
+.n-fwd{animation:nFwd .3s cubic-bezier(.2,.8,.3,1) both;}
+.n-rev{animation:nRev .3s cubic-bezier(.2,.8,.3,1) both;}
+@keyframes nFwd{from{opacity:0;transform:translateX(44px);}}
+@keyframes nRev{from{opacity:0;transform:translateX(-44px);}}
+@media (prefers-reduced-motion:reduce){.n-start[open],.n-fwd,.n-rev{animation:none;}.n-q-prog i::after{transition:none;}}
+.n-q-result h3{font-family:'Cormorant Garamond',serif;font-size:clamp(2rem,8.5vw,2.7rem);line-height:1.1;margin:.4rem 0 .9rem;color:var(--text);text-wrap:balance;}
 .n-q-result h3:focus{outline:none;}
-.n-q-result p{color:var(--text-secondary);font-size:.95rem;margin-bottom:.9rem;}
-.n-q-result .n-q-tag{font:700 .7rem 'DM Sans',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);}
-.n-q-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.4rem;}
-.n-q-actions .n-btn{flex:1 1 200px;}
-.n-q-back{justify-self:start;background:none;border:none;color:var(--text-secondary);font:600 .88rem 'DM Sans',sans-serif;cursor:pointer;padding:.3rem 0;}
+.n-q-result p{color:var(--text-secondary);font-size:1rem;line-height:1.6;margin-bottom:1rem;}
+.n-q-result p b{color:var(--text);}
+.n-q-result .n-q-tag{font:600 .9rem 'DM Sans',sans-serif;color:var(--n-ink);}
+.n-q-actions{display:grid;gap:.9rem;margin:1.5rem 0 1.4rem;text-align:center;}
+.n-q-actions .n-btn{font-size:1.1rem;min-height:60px;}
+.n-q-actions .n-link{justify-self:center;padding:.6rem .5rem;}
+.n-q-result .n-q-small{font-size:.9rem;margin:0;padding-top:1.1rem;border-top:1px solid var(--border);}
+.n-q-small .n-link{display:inline-block;padding:.35rem 0;}
+.n-q-back,.n-q-restart{background:none;border:none;color:var(--text-secondary);font:500 .95rem 'DM Sans',sans-serif;cursor:pointer;min-height:44px;padding:.5rem 0;margin-top:.8rem;}
 .n-q-back[hidden]{display:none;}
-.n-q-restart{background:none;border:none;color:var(--text-muted);font:500 .85rem 'DM Sans',sans-serif;text-decoration:underline;cursor:pointer;margin-top:.9rem;padding:.3rem 0;}
+.n-q-restart{text-decoration:underline;text-underline-offset:3px;}
 .n-sprint-quizlink{display:block;text-align:center;margin-top:.8rem;font-size:.88rem;}
 /* Go further */
 .n-further{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;max-width:1000px;margin:0 auto;}
@@ -1558,60 +1588,70 @@ document.querySelectorAll('.nav-link[href^="#"]').forEach(a =>
   </div>
 </section>
 
-<!-- ═══════════════ GET STARTED QUIZ ═══════════════ -->
-<section class="n-section" id="start" data-tour="start">
-  <div class="section-header reveal">
-    <span class="section-tag">Get started · 1 minute</span>
-    <h2 class="section-title">Let's find your best start.</h2>
-    <p class="section-desc">Four quick questions. We'll point you to the right option, including a free one.</p>
+<!-- ═══════════════ GET STARTED: one button on the page, the quiz opens as its own step ═══════════════ -->
+<section class="n-section n-ready" id="start" data-tour="start">
+  <div class="n-ready-in reveal">
+    <h2 class="section-title">Ready to start?</h2>
+    <p class="n-ready-lead">You're <b>1 minute</b> away from your first lesson.</p>
+    <button type="button" class="n-btn n-btn-gold n-ready-btn" data-open-start aria-haspopup="dialog">Start now <span aria-hidden="true">→</span></button>
+    <p class="n-ready-note">4 quick taps. You can start free.</p>
   </div>
-
-  <form class="n-quiz reveal" id="nQuiz" onsubmit="return false" novalidate>
-    <div class="n-q-prog" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-
-    <fieldset class="n-q on" data-q="1">
-      <legend><span>1 of 4</span>Which of these best describes you?</legend>
-      <select id="qTrack" class="n-q-select" aria-label="Which of these best describes you?">
-        <option value="">Choose one…</option>
-        <option value="ops">Corporate &amp; Operations (HR, admin, finance, ops)</option>
-        <option value="pm">Project &amp; Event Management</option>
-        <option value="sales">Sales &amp; Customer Service</option>
-        <option value="creative">Freelancer or Creative</option>
-        <option value="biz">Small Business Owner</option>
-        <option value="student">Student, Researcher or Educator</option>
-        <option value="other">Something else</option>
-      </select>
-    </fieldset>
-
-    <fieldset class="n-q" data-q="2">
-      <legend><span>2 of 4</span>Can you commit 30 minutes a day to practise?</legend>
-      <div class="n-q-opts">
-        <button type="button" data-v="yes">Yes, every day</button>
-        <button type="button" data-v="some">Most days</button>
-        <button type="button" data-v="no">Not right now</button>
-      </div>
-    </fieldset>
-
-    <fieldset class="n-q" data-q="3">
-      <legend><span>3 of 4</span>How would you like to learn?</legend>
-      <div class="n-q-opts">
-        <button type="button" data-v="self">Self-paced on the portal</button>
-        <button type="button" data-v="unsure">Not sure yet</button>
-      </div>
-    </fieldset>
-
-    <fieldset class="n-q" data-q="4">
-      <legend><span>4 of 4</span>Are you ready to invest ₦10,000 in this?</legend>
-      <div class="n-q-opts">
-        <button type="button" data-v="yes">Yes</button>
-        <button type="button" data-v="no">Not right now</button>
-      </div>
-    </fieldset>
-
-    <button type="button" class="n-q-back" id="qBack" hidden>← Back</button>
-    <div class="n-q-result" id="qResult" hidden></div>
-  </form>
 </section>
+
+<dialog class="n-start" id="startView" aria-labelledby="startTitle">
+  <form class="n-quiz" id="nQuiz" onsubmit="return false" novalidate>
+    <div class="n-start-bar">
+      <span class="n-start-step" id="qStep" aria-live="polite">1 of 4</span>
+      <div class="n-q-prog" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <button type="button" class="n-start-x" id="startX" aria-label="Close and go back to the page"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+
+    <div class="n-start-body">
+      <h2 class="n-start-title" id="startTitle">Let's find your best start.</h2>
+
+      <fieldset class="n-q" data-q="1">
+        <legend>Which of these best describes you?</legend>
+        <div class="n-q-opts">
+          <button type="button" data-v="ops">Corporate &amp; Operations<small>HR, admin, finance, ops</small></button>
+          <button type="button" data-v="pm">Project &amp; Event Management</button>
+          <button type="button" data-v="sales">Sales &amp; Customer Service</button>
+          <button type="button" data-v="creative">Freelancer or Creative</button>
+          <button type="button" data-v="biz">Small Business Owner</button>
+          <button type="button" data-v="student">Student, Researcher or Educator</button>
+          <button type="button" data-v="other">Something else</button>
+        </div>
+      </fieldset>
+
+      <fieldset class="n-q" data-q="2">
+        <legend>Can you commit 30 minutes a day to practise?</legend>
+        <div class="n-q-opts">
+          <button type="button" data-v="yes">Yes, every day</button>
+          <button type="button" data-v="some">Most days</button>
+          <button type="button" data-v="no">Not right now</button>
+        </div>
+      </fieldset>
+
+      <fieldset class="n-q" data-q="3">
+        <legend>How would you like to learn?</legend>
+        <div class="n-q-opts">
+          <button type="button" data-v="self">Self-paced on the portal</button>
+          <button type="button" data-v="unsure">Not sure yet</button>
+        </div>
+      </fieldset>
+
+      <fieldset class="n-q" data-q="4">
+        <legend>Are you ready to invest <span data-sprint-price>₦10,000</span> in this?</legend>
+        <div class="n-q-opts">
+          <button type="button" data-v="yes">Yes</button>
+          <button type="button" data-v="no">Not right now</button>
+        </div>
+      </fieldset>
+
+      <div class="n-q-result" id="qResult" hidden></div>
+      <button type="button" class="n-q-back" id="qBack" hidden>← Back</button>
+    </div>
+  </form>
+</dialog>
 
 
 
@@ -2193,7 +2233,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 : '<button type="button" class="tour-next">' + (i === 0 ? 'Show me' : 'Next') + '</button>');
     var b = nav.querySelector('button.tour-prev'); if(b) b.onclick = function(){ go(i - 1); };
     var nx = nav.querySelector('button.tour-next'); if(nx){ nx.onclick = function(){ go(i + 1); }; nx.focus({preventScroll:true}); }
-    var q = nav.querySelector('[data-quiz]'); if(q) q.onclick = function(e){ e.preventDefault(); close(); var sel = document.getElementById('qTrack'); if(sel) sel.focus({preventScroll:true}); };
+    var q = nav.querySelector('[data-quiz]'); if(q) q.onclick = function(e){ e.preventDefault(); close(); if(window.amsOpenStart) window.amsOpenStart(); };
   }
   function open(){ panel.hidden = false; fab.hidden = true; document.body.classList.add('touring'); go(0); }
   function close(){ clearInterval(typer); panel.hidden = true; fab.hidden = false; document.body.classList.remove('touring'); if(lit){ lit.classList.remove('tour-on'); lit = null; } }
@@ -2223,19 +2263,46 @@ document.addEventListener('DOMContentLoaded', () => {
   var NAMES = {ops:'Corporate & Operations', pm:'Project & Event Management', sales:'Sales & Customer Service', creative:'Freelancers & Creatives', biz:'Small Business Owners', student:'Students, Researchers & Educators', other:'Something else'};
   var A = {};
   var qs = form.querySelectorAll('.n-q'), bars = form.querySelectorAll('.n-q-prog i'), out = document.getElementById('qResult');
-  var cur = 1, back = document.getElementById('qBack');
-  function show(n){
+  var cur = 1, back = document.getElementById('qBack'), step = document.getElementById('qStep'), title = document.getElementById('startTitle');
+  var view = document.getElementById('startView'), busy = false;
+  function slide(el, rev){ el.classList.remove('n-fwd','n-rev'); void el.offsetWidth; el.classList.add(rev ? 'n-rev' : 'n-fwd'); }
+  function show(n, rev){
     cur = n; out.hidden = true; out.innerHTML = '';
     qs.forEach(function(q){ q.classList.toggle('on', +q.dataset.q === n); });
     bars.forEach(function(b, k){ b.classList.toggle('on', k < n); });
-    back.hidden = n === 1;
+    step.textContent = n + ' of 4'; title.hidden = n !== 1; back.hidden = n === 1;
     var q = form.querySelector('.n-q[data-q="'+n+'"]');
-    if(q && n > 1){ var f = q.querySelector('button,select'); if(f) f.focus({preventScroll:true}); }
-    keepInView();
+    slide(q, rev); view.scrollTop = 0;
+    var l = q.querySelector('legend'); l.setAttribute('tabindex','-1'); l.focus({preventScroll:true});
   }
-  /* keep the quiz card in view as it changes, without jumping when it is already visible */
-  function keepInView(){ var r = form.getBoundingClientRect(); if(r.top < 60 || r.top > window.innerHeight * .5) form.scrollIntoView({behavior:'smooth', block:'start'}); }
-  back.addEventListener('click', function(){ show(Math.max(1, cur - 1)); });
+  back.addEventListener('click', function(){ show(Math.max(1, cur - 1), true); });
+
+  /* Open and close. The view gets its own history entry, so the phone's Back button closes it
+     and leaves the visitor where they were on the page. index.html#start opens it directly. */
+  var pushed = false;
+  function openStart(fromLink){
+    if(view.open) return;
+    if(!fromLink){ try{ history.pushState({amsStart:1}, '', '#start'); pushed = true; }catch(e){} }
+    document.documentElement.classList.add('n-start-open');
+    if(view.showModal) view.showModal(); else view.setAttribute('open','');
+    if(!out.hidden){ var h = out.querySelector('h3'); if(h) h.focus({preventScroll:true}); }
+    else show(cur);
+  }
+  function closed(){
+    document.documentElement.classList.remove('n-start-open');
+    if(pushed){ pushed = false; history.back(); }
+    else if(location.hash === '#start'){ try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){} }
+  }
+  function closeStart(){ if(view.close) view.close(); else { view.removeAttribute('open'); closed(); } }
+  window.amsOpenStart = function(){ openStart(); };
+  view.addEventListener('close', closed);
+  document.getElementById('startX').addEventListener('click', closeStart);
+  window.addEventListener('popstate', function(){ if(view.open && location.hash !== '#start'){ pushed = false; closeStart(); } });
+  document.addEventListener('click', function(ev){
+    var a = ev.target.closest && ev.target.closest('a[href="#start"],[data-open-start]');
+    if(!a || ev.defaultPrevented || ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
+    ev.preventDefault(); openStart();
+  });
   function esc(t){ return String(t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   function result(){
     var t = A.track, tn = NAMES[t] || 'your field', day1 = 'sprint-day1.html' + (t && t !== 'other' ? '?track=' + t : '');
@@ -2244,8 +2311,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if(A.commit === 'no' || A.invest === 'no'){
       h = '<span class="n-q-tag">Our suggestion</span><h3>Start free, and come back when you\'re ready.</h3>'
         + '<p>No pressure at all. Do the free Day 1 lesson for ' + esc(tn) + ' today. It takes 30 minutes and you keep what you make. Whenever you\'re ready for the full 30 days, we\'ll be here.</p>'
-        + '<div class="n-q-actions"><a class="n-btn n-btn-gold" href="' + day1 + '">Try Day 1 free <span aria-hidden="true">→</span></a>'
-        + '<a class="n-btn n-btn-line" target="_blank" rel="noopener" href="' + WA + encodeURIComponent('Hello AI Made Simple, please remind me about the 30-Day AI Sprint later. ' + summary) + '">Remind me later</a></div>';
+        + '<div class="n-q-actions"><a class="n-btn n-btn-gold" href="' + day1 + '">Open Day 1 free <span aria-hidden="true">→</span></a>'
+        + '<a class="n-link" target="_blank" rel="noopener" href="' + WA + encodeURIComponent('Hello AI Made Simple, please remind me about the 30-Day AI Sprint later. ' + summary) + '">Remind me later</a></div>';
     } else if(A.mode === 'guided'){
       h = '<span class="n-q-tag">Best fit: guided one-on-one</span><h3>Let\'s set up a one-on-one plan for you.</h3>'
         + '<p>You\'d like a guide. One-on-one coaching is <b>₦50,000 per week</b>: personal sessions built around your work in ' + esc(tn) + ', with the 30-Day AI Sprint lessons to practise between sessions. Message us to book your first session.</p>'
@@ -2253,36 +2320,33 @@ document.addEventListener('DOMContentLoaded', () => {
         + '</div>';
     } else {
       h = '<span class="n-q-tag">Best fit: self-paced</span><h3>The 30-Day AI Sprint is your best start.</h3>'
-        + '<p>Thirty minutes a day on the learning portal, with lessons written for ' + esc(tn) + '. One payment of <b>' + esc(cfg.priceText) + '</b> for the full 30 days. After paying, send your receipt on WhatsApp and you\'ll get your access code, usually the same business day. Backed by our <b>7-day money-back guarantee</b>.</p>'
-        + '<div class="n-q-actions"><a class="n-btn n-btn-gold" target="_blank" rel="noopener" data-programme="ai-sprint" href="' + cfg.payUrl + '">Join · ' + esc(cfg.priceText) + ' <span aria-hidden="true">↗</span></a>'
-        + '<a class="n-btn n-btn-line" href="' + day1 + '">Try Day 1 free</a></div>'
-        + '<p style="margin-top:.9rem;font-size:.85rem">Paid already? <a class="n-link" target="_blank" rel="noopener" href="' + WA + encodeURIComponent('Hello AI Made Simple, I\'ve paid for the 30-Day AI Sprint. ' + summary + ' My name is: ') + '">Send your receipt on WhatsApp</a> · <a class="n-link" href="programmes.html#enrol">Pay by bank transfer</a></p>';
+        + '<p>30 minutes a day, with lessons written for <b>' + esc(tn) + '</b>. One payment of <b>' + esc(cfg.priceText) + '</b>, with a 7-day money-back guarantee.</p>'
+        + '<div class="n-q-actions"><a class="n-btn n-btn-gold" target="_blank" rel="noopener" data-programme="ai-sprint" href="' + cfg.payUrl + '">Pay ' + esc(cfg.priceText) + ' and join <span aria-hidden="true">→</span></a>'
+        + '<a class="n-link" href="' + day1 + '">Try Day 1 free first</a></div>'
+        + '<p class="n-q-small">After paying, <a class="n-link" target="_blank" rel="noopener" href="' + WA + encodeURIComponent('Hello AI Made Simple, I\'ve paid for the 30-Day AI Sprint. ' + summary + ' My name is: ') + '">send your receipt on WhatsApp</a> and you\'ll get your access code, usually the same business day. Prefer a transfer? <a class="n-link" href="programmes.html#enrol">Pay by bank</a></p>';
     }
-    out.innerHTML = h + '<button type="button" class="n-q-restart" id="qRestart">Start the quiz again</button>';
+    out.innerHTML = h + '<button type="button" class="n-q-restart" id="qRestart">Change my answers</button>';
     qs.forEach(function(q){ q.classList.remove('on'); }); back.hidden = true;
-    out.hidden = false; keepInView();
+    title.hidden = true; step.textContent = 'Done'; out.hidden = false; slide(out); view.scrollTop = 0;
     bars.forEach(function(b){ b.classList.add('on'); });
     document.getElementById('qRestart').addEventListener('click', restart);
     var hd = out.querySelector('h3'); if(hd){ hd.setAttribute('tabindex','-1'); hd.focus({preventScroll:true}); }
   }
   function restart(){
     A = {};
-    document.getElementById('qTrack').value = '';
     form.querySelectorAll('[aria-pressed]').forEach(function(b){ b.setAttribute('aria-pressed','false'); });
-    show(1);
+    show(1, true);
   }
-  document.getElementById('qTrack').addEventListener('change', function(){
-    A.track = this.value; if(!A.track) return;
-    if(A.track !== 'other'){ try{ localStorage.setItem('ams-sprint-track', A.track); }catch(e){} }
-    show(2);
-  });
   form.querySelectorAll('.n-q-opts button').forEach(function(b){ b.setAttribute('aria-pressed','false'); b.addEventListener('click', function(){
+    if(busy) return; busy = true;
     var q = +b.closest('.n-q').dataset.q;
     b.parentElement.querySelectorAll('button').forEach(function(x){ x.setAttribute('aria-pressed', String(x === b)); });
-    A[{2:'commit',3:'mode',4:'invest'}[q]] = b.dataset.v;
-    if(q < 4) show(q + 1); else result();
+    A[{1:'track',2:'commit',3:'mode',4:'invest'}[q]] = b.dataset.v;
+    if(q === 1 && A.track !== 'other'){ try{ localStorage.setItem('ams-sprint-track', A.track); }catch(e){} }
+    /* a short beat so the choice is seen, then straight on */
+    setTimeout(function(){ busy = false; if(q < 4) show(q + 1); else result(); }, reduce ? 0 : 200);
   }); });
-  qs.forEach(function(q){ q.classList.toggle('on', q.dataset.q === '1'); });
+  if(location.hash === '#start') openStart(true);
 })();
 </script>
 <script>
