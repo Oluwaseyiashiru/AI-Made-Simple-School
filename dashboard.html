@@ -802,7 +802,7 @@ function markSprintDone(){
   showToast(d===30?'Sprint complete! 🎓 Send your portfolio on WhatsApp for your certificate.':`Day ${d} complete! 🎉`);renderMain();buildSidebar();
 }
 function renderSprintGate(){
-  return `<div class="payment-gate"><div class="gate-icon">🚀</div><div class="gate-title">Unlock the 30-Day AI Sprint</div><div class="gate-desc">₦10,000 once for 30 days of daily lessons for your field. Try Day 1 free first if you like.</div><div class="gate-actions"><a href="${(window.AMS_SPRINT_CFG||{}).payUrl||'https://paystack.shop/pay/47k86yk7f2'}" target="_blank" rel="noopener" class="btn-pay">Pay ₦10,000 on Paystack ↗</a><a href="sprint-day1.html" class="btn-outline">Try Day 1 free</a></div><p style="font-size:.72rem;color:var(--text-muted);margin-top:1.5rem">Paid already? Send your receipt and track on WhatsApp to get your access code.</p></div>`;
+  return `<div class="payment-gate"><div class="gate-icon">🚀</div><div class="gate-title">Unlock the 30-Day AI Sprint</div><div class="gate-desc">₦10,000 once for 30 days of daily lessons for your field. Try Day 1 free first if you like.</div><div class="gate-actions"><a href="${(window.AMS_SPRINT_CFG||{}).payUrl||'https://paystack.shop/pay/aimss-sprint'}" target="_blank" rel="noopener" class="btn-pay">Pay ₦10,000 on Paystack ↗</a><a href="sprint-day1.html" class="btn-outline">Try Day 1 free</a></div><p style="font-size:.72rem;color:var(--text-muted);margin-top:1.5rem">Paid already? Send your receipt and track on WhatsApp to get your access code.</p></div>`;
 }
 
 function groupUnlocked(g){return g.key==='ph'?hasM2MPhase(g.n):hasExpertMonth(g.n);}

@@ -3,7 +3,7 @@
 window.AMS_SPRINT_CFG = {
   price: 10000,
   priceText: '₦10,000',
-  payUrl: 'https://paystack.shop/pay/47k86yk7f2',
+  payUrl: 'https://paystack.shop/pay/aimss-sprint',
   whatsapp: '2347033134979'
 };
 (function(){

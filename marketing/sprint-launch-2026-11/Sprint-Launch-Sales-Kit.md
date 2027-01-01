@@ -63,7 +63,7 @@ Replace [Name] and send each message personally. Send a voice note if you know t
 
 > Here you go 👇
 > Try Day 1 free (no payment): aimadesimpleschool.com/sprint-day1.html
-> Full 30 days, ₦10,000: https://paystack.shop/pay/47k86yk7f2
+> Full 30 days, ₦10,000: https://paystack.shop/pay/aimss-sprint
 > Today's buyers join the Founding Cohort (WhatsApp group + live kick-off call). It closes tonight at 11:59 pm. Once you pay, send me the receipt and I'll send your access code the same day.
 
 ## 4.3 Follow-up (3 to 4 hours later, no reply or no payment)
@@ -116,7 +116,7 @@ Replace [Name] and send each message personally. Send a voice note if you know t
 
 ## 4.9 Last call (8 pm, to people who replied today)
 
-> Hi [Name], a final reminder that the founding cohort closes at 11:59 pm tonight. If you want in, here's the link: https://paystack.shop/pay/47k86yk7f2. Send me the receipt and I'll send your code tonight. No pressure. If now isn't the time, Day 1 stays free whenever you're ready. 🙏
+> Hi [Name], a final reminder that the founding cohort closes at 11:59 pm tonight. If you want in, here's the link: https://paystack.shop/pay/aimss-sprint. Send me the receipt and I'll send your code tonight. No pressure. If now isn't the time, Day 1 stays free whenever you're ready. 🙏
 
 ## 4.10 After payment: send the code
 
